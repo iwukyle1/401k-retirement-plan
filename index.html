@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header class="masthead">
@@ -41,13 +41,23 @@
       <input id="search" type="text" autocomplete="off" placeholder="Search for a company…" aria-label="Search for a company">
       <ul id="suggestions" class="suggestions" hidden></ul>
     </div>
-    <p class="ideas-toggle"><button id="ideasBtn" class="link-btn" type="button">Stuck? See example companies by size</button></p>
+    <p class="ideas-toggle"><button id="ideasBtn" class="link-btn" type="button">Stuck? See example companies by size or sector</button></p>
     <div id="ideas" class="ideas" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-mode="size" role="tab">By size</button>
+        <button type="button" class="tab" data-mode="sector" role="tab">By sector</button>
+      </div>
+      <div id="ideasBySector" hidden>
+        <p class="muted small">A <strong>sector</strong> is a part of the economy. Picking companies from different sectors spreads out your risk. Click a company to see its price.</p>
+        <div id="ideasSectorGrid" class="missed-grid"></div>
+      </div>
+      <div id="ideasBySize">
       <p class="muted small">A company's <strong>market cap</strong> is what the whole company is worth (the price of one share × the number of shares). Sizes below are what each company was worth on <span class="tradeDate"></span>. Click a company to see its price.</p>
       <div class="ideas-grid">
         <div class="idea-col"><h4><span class="cap cap-large">Large cap</span></h4><p class="muted small">Worth more than $10 billion. Big, well-known companies. Usually steadier.</p><div id="ideasLarge" class="idea-list"></div></div>
         <div class="idea-col"><h4><span class="cap cap-mid">Mid cap</span></h4><p class="muted small">Worth $2 billion to $10 billion. Growing companies with some risk.</p><div id="ideasMid" class="idea-list"></div></div>
         <div class="idea-col"><h4><span class="cap cap-small">Small cap</span></h4><p class="muted small">Worth less than $2 billion. Can grow fast, but riskier.</p><div id="ideasSmall" class="idea-list"></div></div>
+      </div>
       </div>
       <button id="ideasShuffle" class="btn small-btn" type="button" style="margin-left:0">Show different ideas</button>
     </div>
@@ -176,6 +186,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

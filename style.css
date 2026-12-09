@@ -243,3 +243,9 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
   .intro .big { padding-right: 0; }
   .bar-restart { margin-left: 0; }
 }
+
+/* ideas tabs */
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-bottom: 10px; background: #fff; }
+.tab { font: inherit; font-weight: 600; padding: 7px 16px; border: none; background: #fff; color: var(--muted); cursor: pointer; }
+.tab + .tab { border-left: 1px solid var(--line); }
+.tab.active { background: var(--brand); color: #fff; }

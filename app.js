@@ -66,7 +66,33 @@
     }
     return out;
   }
+  let ideasMode = "size";
+  function sectorPicks(sec, howMany) {
+    const remain = remainingC();
+    const pool = shuffle(Object.keys(D.stocks).filter((t) => D.stocks[t].sec === sec && !owned(t)));
+    const pick = [];
+    ["large", "mid", "small"].forEach((cap) => { const t = pool.find((x) => capOf(x) === cap && !pick.includes(x)); if (t) pick.push(t); });
+    pool.sort((x, y) => (cents(D.stocks[x].p0) <= remain ? 0 : 1) - (cents(D.stocks[y].p0) <= remain ? 0 : 1));
+    for (const t of pool) { if (pick.length >= howMany) break; if (!pick.includes(t)) pick.push(t); }
+    return pick.slice(0, howMany);
+  }
+  function sectorCard(sec, howMany) {
+    const pick = sectorPicks(sec, howMany);
+    return `<div class="missed-sector"><h4>${esc(sec)}</h4><p class="muted small">${esc(SECTOR_INFO[sec] || "")}</p>` +
+      (pick.length ? pick.map((t) => `<button type="button" class="idea" data-t="${esc(t)}"><b>${esc(D.stocks[t].n)}</b><span>${capOf(t) ? CAP_NAME[capOf(t)] + " · " : ""}${money(D.stocks[t].p0)}</span></button>`).join("") : `<p class="muted small">You already own every company we have here.</p>`) +
+      `</div>`;
+  }
+  function allSectors() {
+    return [...new Set(Object.values(D.stocks).map((s) => s.sec).filter(Boolean))].sort();
+  }
   function renderIdeas() {
+    document.querySelectorAll("#ideas .tab").forEach((b) => b.classList.toggle("active", b.dataset.mode === ideasMode));
+    $("ideasBySize").hidden = ideasMode !== "size";
+    $("ideasBySector").hidden = ideasMode !== "sector";
+    if (ideasMode === "sector") {
+      $("ideasSectorGrid").innerHTML = allSectors().map((sec) => sectorCard(sec, 4)).join("");
+      return;
+    }
     [["large", "ideasLarge"], ["mid", "ideasMid"], ["small", "ideasSmall"]].forEach(([cap, id]) => {
       const list = pickIdeas(cap, 8);
       $(id).innerHTML = list.length
@@ -270,11 +296,11 @@
   };
   function renderReview() {
     $("reviewPies").innerHTML = piesHTML("Your sectors vs. the S&P 500");
-    const allSectors = [...new Set(Object.values(D.stocks).map((s) => s.sec).filter(Boolean))].sort();
+    const sectorsAll = allSectors();
     const mine = {};
     S.picks.forEach((p) => { const s = sectorOf(p.t); if (s) (mine[s] = mine[s] || []).push(p.n); });
-    const missed = allSectors.filter((s) => !mine[s]);
-    $("sectorsHave").innerHTML = `<p><strong>Your stocks cover ${Object.keys(mine).length} of ${allSectors.length} sectors:</strong></p>` +
+    const missed = sectorsAll.filter((s) => !mine[s]);
+    $("sectorsHave").innerHTML = `<p><strong>Your stocks cover ${Object.keys(mine).length} of ${sectorsAll.length} sectors:</strong></p>` +
       `<div class="sector-chips">${Object.entries(mine).sort((x, y) => y[1].length - x[1].length).map(([s, names]) =>
         `<span class="chip have" title="${esc(names.join(", "))}">✓ ${esc(s)} <b>${names.length}</b></span>`).join("")}</div>`;
     if (!missed.length) {
@@ -283,17 +309,7 @@
     }
     const remain = remainingC();
     $("sectorsMissed").innerHTML = `<p><strong>Sectors you don't have yet (${missed.length}):</strong> here are some companies in each one. Click a company to see its price.</p>` +
-      `<div class="missed-grid">${missed.map((sec) => {
-        let pool = shuffle(Object.keys(D.stocks).filter((t) => D.stocks[t].sec === sec && !owned(t)));
-        // show a mix of sizes, and favor ones the student could afford with what's left
-        const pick = [];
-        ["large", "mid", "small"].forEach((cap) => { const t = pool.find((x) => capOf(x) === cap && !pick.includes(x)); if (t) pick.push(t); });
-        pool.sort((x, y) => (cents(D.stocks[x].p0) <= remain ? 0 : 1) - (cents(D.stocks[y].p0) <= remain ? 0 : 1));
-        for (const t of pool) { if (pick.length >= 4) break; if (!pick.includes(t)) pick.push(t); }
-        return `<div class="missed-sector"><h4>${esc(sec)}</h4><p class="muted small">${esc(SECTOR_INFO[sec] || "")}</p>` +
-          pick.map((t) => `<button type="button" class="idea" data-t="${esc(t)}"><b>${esc(D.stocks[t].n)}</b><span>${capOf(t) ? CAP_NAME[capOf(t)] + " · " : ""}${money(D.stocks[t].p0)}</span></button>`).join("") +
-          `</div>`;
-      }).join("")}</div>`;
+      `<div class="missed-grid">${missed.map((sec) => sectorCard(sec, 4)).join("")}</div>`;
   }
 
   // ---------- sector pie charts ----------
@@ -656,10 +672,11 @@
   $("ideasBtn").addEventListener("click", () => {
     const open = $("ideas").hidden;
     $("ideas").hidden = !open;
-    $("ideasBtn").textContent = open ? "Hide example companies" : "Stuck? See example companies by size";
+    $("ideasBtn").textContent = open ? "Hide example companies" : "Stuck? See example companies by size or sector";
     if (open) renderIdeas();
   });
   $("ideasShuffle").addEventListener("click", renderIdeas);
+  document.querySelectorAll("#ideas .tab").forEach((b) => b.addEventListener("click", () => { ideasMode = b.dataset.mode; renderIdeas(); }));
   $("ideas").addEventListener("click", (e) => {
     const b = e.target.closest("button.idea");
     if (!b) return;
