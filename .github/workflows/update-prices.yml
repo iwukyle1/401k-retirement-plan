@@ -1,0 +1,35 @@
+name: Update stock prices
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/companies.json", "data/config.json", "scripts/**", ".github/workflows/**"]
+  schedule:
+    - cron: "7 11 * * *"     # ~5 AM Chicago: roll the "5 years ago today" date forward
+    - cron: "17 22 * * 1-5"  # ~4 PM Chicago: pick up today's closing prices
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance pandas
+      - run: python scripts/update_prices.py
+      - name: Commit new prices
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices.json
+          git diff --cached --quiet || git commit -m "Update stock prices"
+          git pull --rebase && git push
