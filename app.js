@@ -448,12 +448,13 @@
   }
   function grade(r, kind) {
     const ans = (S.ans && S.ans[r.p.t]) || {};
-    return gradeRaw(ans[kind], correctAnswers(r)[kind], kind === "g" ? 0.004 : 0.006);
+    return gradeRaw(ans[kind], correctAnswers(r)[kind], TOL);
   }
   function gradeRaw(raw, c, tol) {
     const v = parseNum(raw);
     if (isNaN(v)) return { ok: false, blank: !String(raw || "").trim() };
-    if (Math.abs(v - c) <= tol) return { ok: true };
+    // compare with the correctly rounded answer (2 decimal places), allowing off by 0.01
+    if (Math.abs(v - round2(c)) <= tol || Math.abs(v - c) <= tol) return { ok: true };
     // right answer, but rounded to the tenth or a whole number instead of the hundredth?
     const typed = String(raw).replace(/[^0-9.]/g, "");
     const decimals = typed.includes(".") ? typed.split(".")[1].length : 0;
@@ -466,6 +467,8 @@
     return { ok: false };
   }
   const quizDone = () => S.showAnswers || S.allRight;
+  // Answers within 1 cent (or 0.01 percentage point) of the correct answer count as correct.
+  const TOL = 0.0101;
 
   // Explain what probably went wrong, so students learn from the mistake.
   function explain(kind, raw, it, res, userG) {
@@ -641,7 +644,7 @@
     keyItems = items;
     keyRows = rows;
     keyExtra = { costR, valueR, leftover, leftoverNow, total, mmf: S.mmf };
-    const gradeItem = (it, kind) => gradeRaw(((S.ans && S.ans[it.key]) || {})[kind], it.ans[kind], kind === "g" ? 0.004 : 0.006);
+    const gradeItem = (it, kind) => gradeRaw(((S.ans && S.ans[it.key]) || {})[kind], it.ans[kind], TOL);
     const done = quizDone();
 
     $("asOf").textContent = fmtDate(D.as_of);
@@ -672,7 +675,7 @@
       const hint = res && !res.ok && !S.locked
         ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? it.hintG : it.hintP + ", nearest hundredth")
         : "";
-      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(key)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(it.label)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</td>`;
+      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" placeholder="0.00" data-t="${esc(key)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(it.label)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</td>`;
     };
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
@@ -875,7 +878,7 @@
     const rowsByKey = Object.fromEntries(keyRows.map((r) => [r.p.t, r]));
     const blocks = keyItems.map((it) => {
       const c = it.ctx, A = (S.ans || {})[it.key] || {};
-      const okG = gradeRaw(A.g, it.ans.g, 0.004).ok, okP = gradeRaw(A.p, it.ans.p, 0.006).ok;
+      const okG = gradeRaw(A.g, it.ans.g, TOL).ok, okP = gradeRaw(A.p, it.ans.p, TOL).ok;
       const r = rowsByKey[it.key];
       let valueWork = "";
       if (r) valueWork = `<li>Value today = shares now × price today = ${shareFmt(r.nowShares)} × ${money(r.p1)} = <b>${money(c.value)}</b></li>`;
@@ -888,7 +891,7 @@
     }).join("");
     const cmpBlocks = keyCmp.qs.map((q) => {
       const raw = (S.cmpAns || {})[q.key];
-      const ok = gradeRaw(raw, q.correct, 0.004).ok;
+      const ok = gradeRaw(raw, q.correct, TOL).ok;
       return `<li>Your plan − ${esc(q.label)} = ${money(keyCmp.plan)} − ${money(q.other)} = <b>${sgn(q.correct)}</b> ${yours(raw, ok)}</li>`;
     }).join("");
     box.innerHTML = `<h3>📝 Answer key with work</h3>
@@ -914,12 +917,12 @@
     gradeInfo.cmpRight = 0;
     gradeInfo.sections.cmp = { right: 0, n: qs.length };
     qs.forEach((q) => {
-      const res = gradeRaw(A[q.key], q.correct, 0.004);
+      const res = gradeRaw(A[q.key], q.correct, TOL);
       if (res.ok) { gradeInfo.cmpRight++; gradeInfo.sections.cmp.right++; }
       else if (res.blank) gradeInfo.blank++;
     });
     if (S.cmpJustChecked) {
-      recordFirstTries(qs.map((q) => [`cmp|${q.key}`, A[q.key], gradeRaw(A[q.key], q.correct, 0.004).ok]));
+      recordFirstTries(qs.map((q) => [`cmp|${q.key}`, A[q.key], gradeRaw(A[q.key], q.correct, TOL).ok]));
       S.cmpJustChecked = false;
       save();
     }
@@ -932,7 +935,7 @@
       return `Subtract: ${money(plan)} − ${money(q.other)}. Check your subtraction.`;
     };
     const rowsHtml = qs.map((q) => {
-      const res = checked ? gradeRaw(A[q.key], q.correct, 0.004) : null;
+      const res = checked ? gradeRaw(A[q.key], q.correct, TOL) : null;
       if (res && res.ok) right++;
       let cell;
       if (show) {
@@ -940,7 +943,7 @@
       } else {
         const cls = res ? (res.ok ? "right" : "wrong") : "";
         const hint = res && !res.ok && !S.locked ? cmpExplain(q, res) : "";
-        cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
+        cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" placeholder="0.00" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
       }
       return `<div class="cmp-row"><div class="cmp-eq">Your plan <span class="muted">(${money(plan)})</span> − ${esc(q.label)} <span class="muted">(${money(q.other)})</span> =</div><div class="cmp-ans">${cell}</div></div>`;
     }).join("");
@@ -955,7 +958,7 @@
       }
     }
     $("cmpQuiz").innerHTML = `<h3>Your turn: how did your plan compare? <button type="button" class="th-help" data-formula="cmp" aria-label="How to calculate the comparison"><span class="i">ⓘ</span> Formula</button></h3>
-      <p>Subtract to find how much more your plan is worth than each choice. Round to the nearest cent. If your plan is worth <em>less</em>, your answer will be negative — use a minus sign (like <code>-125.40</code>).</p>
+      <p>Subtract to find how much more your plan is worth than each choice. <strong>Round to the nearest cent (2 decimal places).</strong> Being off by $0.01 is OK. If your plan is worth <em>less</em>, your answer will be negative — use a minus sign (like <code>-125.40</code>).</p>
       ${rowsHtml}
       <div class="quiz-actions no-print">
         ${allRight || show || S.locked ? "" : '<button id="cmpCheck" class="btn primary" type="button">Check my comparisons</button><span class="muted small">Checking never lowers your grade.</span>'}
@@ -1092,13 +1095,13 @@
       ex: "Example: 2.05 shares × $60.00 = $123.00 (This one is already filled in for you.)" },
     gl: { title: "Gain / loss", f: "Gain / loss = Value today − Cost",
       ex: "Example: Value today $150.00 − Cost $120.00 = $30.00 (a gain). If Value today is less than Cost, the answer is negative (a loss), like $90.00 − $120.00 = −$30.00.",
-      more: "Total rows: use the row's own Value today and Cost. For Total 401k, Cost is the full $3,000.00. Round to the nearest cent." },
+      more: "Total rows: use the row's own Value today and Cost. For Total 401k, Cost is the full $3,000.00. Round to the nearest cent (2 decimal places, like 30.25). Being off by $0.01 is OK." },
     roi: { title: "% change (ROI)", f: "ROI = (Value today − Cost) ÷ Cost × 100 = Gain / loss ÷ Cost × 100",
       ex: "Example: $30.00 ÷ $120.00 × 100 = 25.00%. A loss gives a negative percent: −$30.00 ÷ $120.00 × 100 = −25.00%.",
-      more: "Always divide by Cost (what you paid), not Value today. Round to the nearest hundredth (2 decimal places)." },
+      more: "Always divide by Cost (what you paid), not Value today. Round to the nearest hundredth of a percent (2 decimal places, like 25.13). Being off by 0.01 is OK." },
     cmp: { title: "Comparing your plan", f: "Difference = Your plan − the other choice",
       ex: "Example: $4,000.00 − $4,500.00 = −$500.00, so your plan is worth $500.00 less. A positive answer means your plan is worth more.",
-      more: "Round to the nearest cent." },
+      more: "Round to the nearest cent (2 decimal places). Being off by $0.01 is OK." },
   };
   function showFormulaPop(el) {
     const F = FORMULAS[el.dataset.formula];
