@@ -74,6 +74,7 @@ def download(tickers, start, end):
 
 
 def summarize(sub, target, today):
+    sub = sub[[ts.date() <= today for ts in sub.index]]
     close = sub["Close"].dropna()
     if close.empty:
         return None
@@ -263,11 +264,15 @@ def money_market_growth(start, end, previous):
 def main():
     today = dt.datetime.now(ZoneInfo("America/Chicago")).date()
     fixed = CONFIG.get("fixed_start_date")
-    target = dt.date.fromisoformat(fixed) if fixed else five_years_ago(today)
+    fixed_end = CONFIG.get("fixed_end_date")
+    # "end" is the day stocks are valued ("today" on the site). Freezing it keeps every
+    # student's numbers the same for the whole assignment.
+    end = min(dt.date.fromisoformat(fixed_end), today) if fixed_end else today
+    target = dt.date.fromisoformat(fixed) if fixed else five_years_ago(end)
 
     tickers = [c["ticker"] for c in COMPANIES] + ["SPY"]
     frames = download(tickers, (target - dt.timedelta(days=14)).isoformat(),
-                      (today + dt.timedelta(days=1)).isoformat())
+                      (end + dt.timedelta(days=1)).isoformat())
 
     previous = {}
     if os.path.exists(OUT):
@@ -280,7 +285,7 @@ def main():
     skipped = []
     for c in COMPANIES:
         t = c["ticker"]
-        s = summarize(frames[t], target, today) if t in frames else None
+        s = summarize(frames[t], target, end) if t in frames else None
         if s:
             summaries[t] = s
         else:
@@ -315,11 +320,12 @@ def main():
         if "SPY" in frames:
             entry["b"] = weekly_beta(frames[t], frames["SPY"], dt.date.fromisoformat(s["d0"]))
         stocks[t] = entry
-    spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
+    spy = summarize(frames["SPY"], target, end) if "SPY" in frames else None
     if not spy or len(stocks) < 50:
         raise SystemExit(f"Too little data downloaded ({len(stocks)} stocks); keeping old prices.json")
 
     result = {
+        "frozen": bool(fixed_end),
         "start_date": target.isoformat(),      # "5 years ago today"
         "trade_date": spy["d0"],                # last market close on/before that date
         "as_of": spy["d1"],                     # most recent market close
