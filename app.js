@@ -202,7 +202,7 @@
     const gain = total - S.budget;
 
     $("asOf").textContent = fmtDate(D.as_of);
-    $("studentLine").textContent = (S.name ? S.name + " · " : "") + `Bought at the close on ${fmtDate(S.tradeDate)} · Valued at the close on ${fmtDate(D.as_of)}`;
+    $("studentLine").textContent = `Bought at the close on ${fmtDate(S.tradeDate)} · Valued at the close on ${fmtDate(D.as_of)}`;
     $("rInvested").textContent = money(S.budget);
     $("rNow").textContent = money(total);
     $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(1)}%)`;
@@ -259,7 +259,6 @@
     $("budgetText").textContent = money(S.budget).replace(".00", "");
     document.querySelectorAll(".minS").forEach((el) => (el.textContent = D.min_stocks));
     document.querySelectorAll(".maxS").forEach((el) => (el.textContent = D.max_stocks));
-    $("studentName").value = S.name || "";
 
     $("intro").hidden = false;
     $("budgetBar").hidden = phase === "results";
@@ -301,7 +300,6 @@
   });
   $("search").addEventListener("blur", () => setTimeout(() => ($("suggestions").hidden = true), 150));
 
-  $("studentName").addEventListener("input", (e) => { S.name = e.target.value; save(); });
   $("donePicking").addEventListener("click", () => {
     if (S.picks.length < D.min_stocks) return;
     S.phase = "adjust"; save(); render();
@@ -317,8 +315,7 @@
   $("restart").addEventListener("click", () => { $("restartConfirm").hidden = false; $("restartConfirm").scrollIntoView({ block: "center" }); });
   $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
   $("restartYes").addEventListener("click", () => {
-    const name = S.name;
-    S = fresh(); S.name = name; selected = null; save();
+    S = fresh(); selected = null; save();
     $("restartConfirm").hidden = true; $("search").value = "";
     render(); window.scrollTo({ top: 0 });
   });
