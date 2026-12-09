@@ -320,7 +320,18 @@ def main():
         if "SPY" in frames:
             entry["b"] = weekly_beta(frames[t], frames["SPY"], dt.date.fromisoformat(s["d0"]))
         stocks[t] = entry
+    # When the dates are frozen, never lose a company (or change the S&P sector pie) because of a
+    # one-day download hiccup: students may already own it. Reuse what we had for the same dates.
+    same_dates = bool(fixed_end) and previous.get("start_date") == target.isoformat() and previous.get("frozen")
+    if same_dates:
+        for t, old in previous.get("stocks", {}).items():
+            if t not in stocks:
+                stocks[t] = old
+                print("kept from previous run:", t)
+        skipped = [t for t in skipped if t not in stocks]
     spy = summarize(frames["SPY"], target, end) if "SPY" in frames else None
+    if not spy and same_dates and previous.get("spy"):
+        spy = {"d0": previous["trade_date"], "d1": previous["as_of"], **previous["spy"]}
     if not spy or len(stocks) < 50:
         raise SystemExit(f"Too little data downloaded ({len(stocks)} stocks); keeping old prices.json")
 
@@ -338,7 +349,7 @@ def main():
         "money_market": money_market_growth(dt.date.fromisoformat(spy["d0"]),
                                             dt.date.fromisoformat(spy["d1"]),
                                             previous.get("money_market")),
-        "sp500_sectors": sp500_sectors(today),
+        "sp500_sectors": previous["sp500_sectors"] if same_dates and previous.get("sp500_sectors") else sp500_sectors(today),
         "stocks": dict(sorted(stocks.items(), key=lambda kv: kv[1]["n"].lower())),
         "skipped": skipped,
     }
