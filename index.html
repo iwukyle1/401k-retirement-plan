@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="masthead">
@@ -18,6 +18,7 @@
   <div id="loading" class="card">Loading stock prices…</div>
 
   <section id="intro" class="card intro" hidden>
+    <button class="btn restart-btn intro-restart no-print" type="button">↺ Start over</button>
     <p class="big">Congratulations! It is <strong id="startDate"></strong>, and you have gotten a new job.</p>
     <p>You have decided to invest in your 401k. Between your contribution and your company's contribution, you will be able to invest <strong id="budgetText">$3,000</strong>.</p>
     <p><strong>Pick <span class="minS">8</span> to <span class="maxS">15</span> stocks you would like to invest in.</strong> To start, you buy <em>one share</em> of each company you pick.</p>
@@ -28,6 +29,7 @@
       <div><span class="label">Spent</span><span id="spent" class="amt">$0.00</span></div>
       <div><span class="label">Remaining</span><span id="remaining" class="amt good">$3,000.00</span></div>
       <div><span class="label">Stocks picked</span><span id="count" class="amt">0 / 15</span></div>
+      <div class="bar-restart no-print"><button class="btn restart-btn" type="button">↺ Start over</button></div>
     </div>
     <div class="meter"><div id="meterFill"></div></div>
   </section>
@@ -152,15 +154,20 @@
     <div id="cmpQuiz" class="quiz-box cmp-quiz"></div>
     <div class="actions no-print">
       <button id="printBtn" class="btn">Print / save as PDF</button>
-      <button id="restart" class="btn ghost">Start over</button>
+      <button id="restart" class="btn restart-btn" type="button">↺ Start over</button>
     </div>
   </section>
 
-  <p id="restartConfirm" class="card msg no-print" hidden>
-    Erase your portfolio and start over?
-    <button id="restartYes" class="btn small-btn">Yes, start over</button>
-    <button id="restartNo" class="btn ghost small-btn">Cancel</button>
-  </p>
+  <div id="restartConfirm" class="modal-backdrop no-print" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
+      <h2 id="restartTitle">Start over?</h2>
+      <p>This erases all of your stocks and answers so you can begin again with $3,000. This can't be undone.</p>
+      <div class="actions" style="margin-top:12px">
+        <button id="restartYes" class="btn danger" type="button">Yes, erase and start over</button>
+        <button id="restartNo" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
 </main>
 
 <footer class="footer">
@@ -169,6 +176,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

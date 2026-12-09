@@ -223,3 +223,23 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .risk-box ul { margin: 6px 0 8px; padding-left: 20px; }
 .risk-box li { margin-bottom: 4px; }
 @media print { .pie svg, .swatch, .risk-track { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* start over */
+.intro { position: relative; }
+.intro-restart { position: absolute; top: 14px; right: 16px; }
+.intro .big { padding-right: 130px; }
+.restart-btn { border-color: var(--bad); color: var(--bad); background: #fff; }
+.restart-btn:hover { background: var(--bad-soft); }
+.budget-row { align-items: center; }
+.bar-restart { margin-left: auto; }
+.bar-restart .restart-btn { padding: 7px 14px; font-size: .9rem; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(20, 30, 50, .45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal { background: #fff; border-radius: 14px; padding: 22px 24px; max-width: 440px; width: 100%; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.modal h2 { margin: 0 0 8px; color: var(--brand); }
+.modal p { margin: 0; }
+@media (max-width: 640px) {
+  .intro-restart { position: static; margin-bottom: 10px; }
+  .intro .big { padding-right: 0; }
+  .bar-restart { margin-left: 0; }
+}

@@ -734,11 +734,17 @@
     if (e.target.id === "cmpShow") { S.cmpShow = true; S.cmpChecked = true; save(); render(); }
   });
   $("printBtn").addEventListener("click", () => window.print());
-  $("restart").addEventListener("click", () => { $("restartConfirm").hidden = false; $("restartConfirm").scrollIntoView({ block: "center" }); });
+  document.querySelectorAll(".restart-btn").forEach((b) => b.addEventListener("click", () => {
+    $("restartConfirm").hidden = false;
+    $("restartNo").focus();
+  }));
   $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
+  $("restartConfirm").addEventListener("click", (e) => { if (e.target.id === "restartConfirm") $("restartConfirm").hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("restartConfirm").hidden = true; });
   $("restartYes").addEventListener("click", () => {
     S = fresh(); selected = null; save();
     $("restartConfirm").hidden = true; $("search").value = "";
+    $("ideas").hidden = true; $("quote").hidden = true; $("pickMsg").hidden = true;
     render(); window.scrollTo({ top: 0 });
   });
 
