@@ -521,16 +521,13 @@
     });
   }
 
-  const gradeInfo = { items: 0, cmp: 0 };
+  const gradeInfo = { items: 0, cmp: 0, itemsRight: 0, cmpRight: 0, blank: 0 };
   function renderGrade() {
     const totalQs = gradeInfo.items + gradeInfo.cmp;
-    const first = S.first || {};
-    const firstRight = Object.values(first).filter(Boolean).length;
-    const tried = Object.keys(first).length;
-    const pct = totalQs ? (firstRight / totalQs) * 100 : 0;
-    const missing = totalQs - tried;
+    const right = gradeInfo.itemsRight + gradeInfo.cmpRight;
+    const pct = totalQs ? (right / totalQs) * 100 : 0;
     $("gradeBox").innerHTML = `<div class="grade-pct">${pct.toFixed(0)}%</div>
-      <div><strong>Calculation grade</strong><br>${firstRight} of ${totalQs} answers correct on the first try${missing > 0 ? ` · ${missing} not answered` : ""}${S.showAnswers || S.cmpShow ? " · used “Show me the correct answers”" : ""}</div>`;
+      <div><strong>Calculation grade</strong><br>${right} of ${totalQs} answers correct${gradeInfo.blank > 0 ? ` · ${gradeInfo.blank} not answered` : ""}${S.showAnswers || S.cmpShow ? " · used “Show me the correct answers” (answers they hadn't gotten right before that count as wrong)" : ""}</div>`;
   }
 
   // ---------- results ----------
@@ -641,6 +638,13 @@
     $("quizExplain").innerHTML = explainList.length ? `<h4>Why some answers are wrong</h4><ul>${explainList.join("")}</ul>` : "";
     $("quizExplain").hidden = !explainList.length;
     gradeInfo.items = items.length * 2;
+    gradeInfo.itemsRight = 0;
+    gradeInfo.blank = 0;
+    items.forEach((it) => ["g", "p"].forEach((k) => {
+      const res = gradeItem(it, k);
+      if (res.ok) gradeInfo.itemsRight++;
+      else if (res.blank) gradeInfo.blank++;
+    }));
     if (S.checked) {
       let right = 0;
       items.forEach((it) => { if (gradeItem(it, "g").ok) right++; if (gradeItem(it, "p").ok) right++; });
@@ -690,6 +694,12 @@
     const checked = S.cmpChecked;
     let right = 0;
     gradeInfo.cmp = qs.length;
+    gradeInfo.cmpRight = 0;
+    qs.forEach((q) => {
+      const res = gradeRaw(A[q.key], q.correct, 0.004);
+      if (res.ok) gradeInfo.cmpRight++;
+      else if (res.blank) gradeInfo.blank++;
+    });
     if (S.cmpJustChecked) {
       recordFirstTries(qs.map((q) => [`cmp|${q.key}`, A[q.key], gradeRaw(A[q.key], q.correct, 0.004).ok]));
       S.cmpJustChecked = false;
