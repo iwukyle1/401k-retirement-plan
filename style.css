@@ -116,3 +116,4 @@ table.portfolio { width: 100%; border-collapse: collapse; margin: 6px 0 14px; fo
 }
 .results-table th, .results-table td { padding: 8px 5px; font-size: .9rem; }
 .results-table th { font-size: .7rem; white-space: normal; }
+[hidden] { display: none !important; }

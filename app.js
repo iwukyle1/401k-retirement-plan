@@ -136,11 +136,11 @@
     $("emptyNote").hidden = S.picks.length > 0;
     const n = S.picks.length;
     const done = $("donePicking");
-    done.hidden = S.phase !== "pick";
+    done.hidden = S.phase !== "pick" || (n >= D.min_stocks && (!S.moreStocks || n >= D.max_stocks));
     done.disabled = n < D.min_stocks;
     done.textContent = n < D.min_stocks
       ? `Pick at least ${D.min_stocks - n} more stock${D.min_stocks - n === 1 ? "" : "s"}`
-      : "I'm done picking my stocks";
+      : "I'm done adding stocks — now buy more shares";
   }
 
   $("rows").addEventListener("click", (e) => {
@@ -266,6 +266,16 @@
     $("portfolioStep").hidden = phase === "results";
     $("adjustStep").hidden = phase !== "adjust";
     $("results").hidden = phase !== "results";
+    const n = S.picks.length;
+    const showChoice = phase === "pick" && n >= D.min_stocks && (!S.moreStocks || n >= D.max_stocks);
+    const wasHidden = $("choiceStep").hidden;
+    $("choiceStep").hidden = !showChoice;
+    if (showChoice) {
+      $("choiceCount").textContent = n;
+      $("choiceLeft").textContent = money(remainingC() / 100);
+      $("choiceMore").hidden = n >= D.max_stocks;
+      if (wasHidden) setTimeout(() => $("choiceStep").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    }
 
     $("pickTitle").textContent = phase === "pick" ? "Step 1: Pick your stocks" : "Add more stocks";
     const full = S.picks.length >= D.max_stocks && phase === "pick";
@@ -300,6 +310,12 @@
   });
   $("search").addEventListener("blur", () => setTimeout(() => ($("suggestions").hidden = true), 150));
 
+  $("choiceMore").addEventListener("click", () => {
+    S.moreStocks = true; save(); render();
+    $("search").focus();
+    $("pickStep").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("choiceShares").addEventListener("click", () => $("donePicking").click());
   $("donePicking").addEventListener("click", () => {
     if (S.picks.length < D.min_stocks) return;
     S.phase = "adjust"; save(); render();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="masthead">
@@ -41,6 +41,15 @@
     </div>
     <div id="quote" class="quote" hidden></div>
     <p id="pickMsg" class="msg" hidden></p>
+  </section>
+
+  <section id="choiceStep" class="card highlight" hidden>
+    <h2>Nice work — you own <span id="choiceCount">8</span> stocks!</h2>
+    <p>You have <strong id="choiceLeft"></strong> left to invest. Would you like to buy more stocks, or buy more shares of the stocks you already own?</p>
+    <div class="actions" style="margin-top:12px">
+      <button id="choiceMore" class="btn">Buy more stocks <span class="muted">(up to <span class="maxS">15</span>)</span></button>
+      <button id="choiceShares" class="btn primary">Buy more shares of my stocks</button>
+    </div>
   </section>
 
   <section id="portfolioStep" class="card" hidden>
@@ -110,6 +119,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
