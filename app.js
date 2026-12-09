@@ -770,15 +770,7 @@
         <p><span>Future value = P × (1 + r)<sup>n</sup> + C ×</span> <span class="frac"><span>(1 + r)<sup>n</sup> − 1</span><span>r</span></span></p>
         <p class="muted small">P = ${money(P)} (your 401k today), r = ${rate.toFixed(2)}% = ${(r).toFixed(4)}, n = ${n} years, C = ${money(C)} per year</p>
       </div>
-      <div class="quiz-box fut-quiz">
-        <h4>Try it: exponents</h4>
-        <p>If you <em>stopped</em> adding money and just let your ${money(P)} grow at ${rate.toFixed(2)}% for ${n} years, how much would it be? Use P × (1 + r)<sup>n</sup> = ${money(P)} × (1 + ${r.toFixed(4)})<sup>${n}</sup>. Round to the nearest cent.</p>
-        <span class="ans-wrap"><span class="unit">$</span><input id="futAns" class="ans" inputmode="decimal" value="${esc((S.fut && S.fut.ans) || "")}" aria-label="Answer"></span>
-        <button id="futCheck" class="btn primary small-btn" type="button">Check</button>
-        <p id="futMsg" class="msg" hidden></p>
-      </div>
       <p class="muted small">This is only an estimate. Real returns go up and down every year, and prices rise over time (inflation), so money in the future buys less than it does today.</p>`;
-    $("futureWrap").dataset.answer = String(round2(growthOnly));
     linkTerms($("futureWrap"));
   }
   function saveFut(patch) { S.fut = Object.assign({ age: 27, contrib: S.budget, mode: "longrun", custom: 7 }, S.fut || {}, patch); save(); }
@@ -788,33 +780,9 @@
     else if (t.id === "futContrib") saveFut({ contrib: t.value });
     else if (t.id === "futCustom") saveFut({ custom: t.value, mode: "custom" });
     else if (t.name === "futMode") saveFut({ mode: t.value });
-    else if (t.id === "futAns") { saveFut({ ans: t.value }); return; }
     else return;
     if (t.id === "futCustom") document.querySelector('input[name="futMode"][value="custom"]').checked = true;
     renderFutureOut();
-  });
-  $("futureWrap").addEventListener("click", (e) => {
-    if (e.target.id !== "futCheck") return;
-    const ans = Number($("futureWrap").dataset.answer);
-    const raw = $("futAns").value;
-    const res = gradeRaw(raw, ans, 0.015);
-    const m = $("futMsg");
-    $("futAns").classList.toggle("right", res.ok);
-    $("futAns").classList.toggle("wrong", !res.ok);
-    if (res.ok) flash(m, `✓ Correct! Your money would grow to ${money(ans)} on its own — that's the power of exponents.`, "ok");
-    else if (res.blank) flash(m, "Type your answer first.", "error");
-    else if (res.round) flash(m, "Round to 2 decimal places (the nearest cent).", "error");
-    else {
-      const v = parseNum(raw);
-      const P = futPlan, { rate } = futureSettings(), r = rate / 100;
-      const n = 65 - Math.max(18, Math.min(64, Math.round(Number((S.fut || {}).age) || 27)));
-      let why = "Check your steps: first add 1 + r, then raise it to the power n, then multiply by P.";
-      if (Math.abs(v - round2(P * (1 + r * n))) < 0.02) why = `You multiplied r by n (simple interest). Compound growth uses an exponent: (1 + r)<sup>${n}</sup>.`;
-      else if (Math.abs(v - round2(P * Math.pow(r, n))) < 0.02 || Math.abs(v - round2(P * Math.pow(rate, n))) < 1) why = "Don't forget the 1: it's (1 + r), not just r.";
-      else if (Math.abs(v - round2(P * Math.pow(1 + rate, n))) / Math.max(1, v) < 0.01) why = `Change the percent to a decimal first: ${rate.toFixed(2)}% = ${r.toFixed(4)}.`;
-      else if (Math.abs(v - round2(P * (1 + r) * n)) < 0.02) why = `You multiplied by n. The n is an exponent: (1 + r)<sup>${n}</sup>, not (1 + r) × ${n}.`;
-      m.innerHTML = `✗ Not quite. ${why}`; m.className = "msg error"; m.hidden = false;
-    }
   });
 
   // ---------- compare-your-plan practice ----------
