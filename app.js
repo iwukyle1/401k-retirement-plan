@@ -523,13 +523,27 @@
     });
   }
 
+  let printing = false;
+  function beforePrint() {
+    if (!S || S.phase !== "results" || printing) return;
+    printing = true;   // grade every answer now, even ones never checked
+    render();
+  }
+  function afterPrint() {
+    if (!printing) return;
+    printing = false;
+    render();
+  }
+  window.addEventListener("beforeprint", beforePrint);
+  window.addEventListener("afterprint", afterPrint);
   const gradeInfo = { items: 0, cmp: 0, itemsRight: 0, cmpRight: 0, blank: 0 };
   function renderGrade() {
     const totalQs = gradeInfo.items + gradeInfo.cmp;
     const right = gradeInfo.itemsRight + gradeInfo.cmpRight;
     const pct = totalQs ? (right / totalQs) * 100 : 0;
-    $("gradeBox").innerHTML = `<div class="grade-pct">${pct.toFixed(0)}%</div>
-      <div><strong>Calculation grade</strong><br>${right} of ${totalQs} answers correct${gradeInfo.blank > 0 ? ` · ${gradeInfo.blank} not answered` : ""}${S.showAnswers || S.cmpShow ? " · used “Show me the correct answers” (answers they hadn't gotten right before that count as wrong)" : ""}</div>`;
+    $("gradeBox").innerHTML = `<div class="grade-pts"><span class="label">Points</span><b>${right} / ${totalQs}</b></div>
+      <div class="grade-pct"><span class="label">Grade</span><b>${pct.toFixed(1)}%</b></div>
+      <div class="grade-notes"><strong>Calculation grade</strong> (1 point per answer: each gain/loss, each % change, and each comparison)${gradeInfo.blank > 0 ? `<br>${gradeInfo.blank} answer${gradeInfo.blank === 1 ? "" : "s"} left blank` : ""}${S.showAnswers || S.cmpShow ? "<br>Used “Show me the correct answers” — answers that weren't right before that count as wrong" : ""}</div>`;
   }
 
   // ---------- results ----------
@@ -593,10 +607,10 @@
       if (S.showAnswers) {
         const mine = gradeItem(it, kind).ok;
         const val = kind === "g" ? signed(correct.g) : pctCell(correct.p);
-        return `<td class="num">${val}${S.checked ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
+ return `<td class="num">${val}${S.checked || printing ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
       }
       const ans = (S.ans && S.ans[key]) || {};
-      const res = S.checked ? gradeItem(it, kind) : null;
+      const res = S.checked || printing ? gradeItem(it, kind) : null;
       const cls = res ? (res.ok ? "right" : "wrong") : "";
       const hint = res && !res.ok
         ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? it.hintG : it.hintP + ", nearest hundredth")
@@ -657,9 +671,9 @@
       items.forEach((it) => { if (gradeItem(it, "g").ok) right++; if (gradeItem(it, "p").ok) right++; });
       const totalQs = items.length * 2;
       const m = $("quizMsg");
-      if (S.showAnswers) flash(m, `You got ${right} of ${totalQs} correct. The correct answers are shown above.`);
-      else if (right === totalQs) flash(m, `🎉 All ${totalQs} answers are correct! Great work. Scroll down to see which stocks did best.`, "ok");
-      else flash(m, `You got ${right} of ${totalQs} correct. Fix the boxes marked ✗ and check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
+      if (S.showAnswers) flash(m, "The correct answers are shown above.");
+      else if (right === totalQs) flash(m, "🎉 All of your answers are correct! Great work. Scroll down to see which stocks did best.", "ok");
+      else flash(m, `Some answers need fixing. Look at the boxes marked ✗ and read why below, then check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
     } else {
       $("quizMsg").hidden = true;
     }
@@ -793,7 +807,7 @@
     }));
     const A = S.cmpAns || {};
     const show = S.cmpShow;
-    const checked = S.cmpChecked;
+    const checked = S.cmpChecked || printing;
     let right = 0;
     gradeInfo.cmp = qs.length;
     gradeInfo.cmpRight = 0;
@@ -835,7 +849,7 @@
         const words = qs.map((q) => `${money(Math.abs(q.correct))} ${q.correct >= 0 ? "more" : "less"} than ${q.key === "spy" ? "the S&P 500 index fund" : "the money market"}`);
         msg = `<p class="msg ${allRight ? "ok" : ""}">${allRight ? "🎉 Correct! " : ""}Your plan is worth ${words.join(", and ")}.${qs[0] && qs[0].correct < 0 ? " Many professional investors don't beat the S&P 500 either — that's why lots of people invest in index funds." : ""}</p>`;
       } else {
-        msg = `<p class="msg error">You got ${right} of ${qs.length} correct. Fix the boxes marked ✗ and check again.</p>`;
+        msg = `<p class="msg error">Some answers need fixing. Look at the boxes marked ✗, then check again.</p>`;
       }
     }
     $("cmpQuiz").innerHTML = `<h3>Your turn: how did your plan compare?</h3>
@@ -965,6 +979,7 @@
     pop.style.top = r.bottom + window.scrollY + 6 + "px";
   }
   function hideTermPop() { $("termPop").hidden = true; }
+  window.addEventListener("scroll", () => { if (!$("termPop").hidden) hideTermPop(); }, { passive: true });
   document.addEventListener("click", (e) => {
     const t = e.target.closest(".term");
     if (t) { showTermPop(t); return; }
@@ -1136,7 +1151,7 @@
     if (e.target.id === "cmpCheck") { S.cmpChecked = true; S.cmpJustChecked = true; S.cmpTries = (S.cmpTries || 0) + 1; save(); render(); }
     if (e.target.id === "cmpShow") { S.cmpShow = true; S.cmpChecked = true; save(); render(); }
   });
-  $("printBtn").addEventListener("click", () => window.print());
+  $("printBtn").addEventListener("click", () => { beforePrint(); setTimeout(() => window.print(), 50); });
   document.querySelectorAll(".restart-btn").forEach((b) => b.addEventListener("click", () => {
     $("restartConfirm").hidden = false;
     $("restartNo").focus();

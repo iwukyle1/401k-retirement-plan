@@ -264,7 +264,9 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 /* grade (printout only) */
 .print-only { display: none; }
 .grade-box { align-items: center; gap: 16px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; margin: 8px 0 12px; }
-.grade-pct { font-size: 2rem; font-weight: 800; }
+.grade-pts, .grade-pct { display: flex; flex-direction: column; padding-right: 16px; border-right: 1px solid var(--line); }
+.grade-pts b, .grade-pct b { font-size: 1.8rem; font-weight: 800; }
+.grade-notes { font-size: .9rem; }
 @media print {
   .print-only { display: flex !important; }
   .explain, #quizMsg { display: none !important; }
