@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan</title>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <header class="masthead">
@@ -30,7 +30,11 @@
   <div id="loading" class="card">Loading stock prices…</div>
 
   <section id="intro" class="card intro" hidden>
-    <button class="btn restart-btn intro-restart no-print" type="button">↺ Start over</button>
+    <div class="intro-actions no-print">
+      <span id="savedNote" class="saved-note" title="Your work is saved in this browser automatically.">✓ Saved</span>
+      <button id="saveCodeBtn" class="btn" type="button">💾 Save code / switch devices</button>
+      <button class="btn restart-btn" type="button">↺ Start over</button>
+    </div>
     <p class="big">Congratulations! It is <strong id="startDate"></strong>, and you have gotten a new job.</p>
     <p>You have decided to invest in your 401k. Between your contribution and your company's contribution, you will be able to invest <strong id="budgetText">$3,000</strong>.</p>
     <p><strong>Pick <span class="minS">8</span> to <span class="maxS">15</span> stocks you would like to invest in.</strong> To start, you buy <em>one share</em> of each company you pick.</p>
@@ -201,6 +205,19 @@
     </div>
   </section>
 
+  <div id="savePanel" class="modal-backdrop no-print" hidden>
+    <div class="modal save-modal" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+      <div class="vocab-head"><h2 id="saveTitle">💾 Your save code</h2><button id="saveClose" class="btn small-btn" type="button">✕ Close</button></div>
+      <p>Your work is saved automatically <strong>in this browser on this device</strong>. If you might use a different computer, a guest window, or your browser history gets cleared, copy this code and keep it somewhere safe — for example, a private comment in Google Classroom or an email to yourself.</p>
+      <textarea id="saveCode" readonly rows="4"></textarea>
+      <div class="actions" style="margin-top:8px"><button id="copyCode" class="btn primary" type="button">Copy my code</button><span id="copyMsg" class="muted small"></span></div>
+      <h3 style="margin-top:16px">Load work from another device</h3>
+      <p class="small">Paste a save code here. This replaces the work in this browser.</p>
+      <textarea id="loadCode" rows="3" placeholder="Paste your save code here"></textarea>
+      <div class="actions" style="margin-top:8px"><button id="loadBtn" class="btn" type="button">Load my work</button></div>
+      <p id="loadMsg" class="msg" hidden></p>
+    </div>
+  </div>
   <div id="printConfirm" class="modal-backdrop no-print" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="printTitle">
       <h2 id="printTitle">Ready to turn it in?</h2>
@@ -230,6 +247,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

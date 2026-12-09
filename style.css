@@ -226,8 +226,8 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 
 /* start over */
 .intro { position: relative; }
-.intro-restart { position: absolute; top: 14px; right: 16px; }
-.intro .big { padding-right: 130px; }
+.intro-actions { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; align-items: center; }
+.intro .big { padding-right: 430px; }
 .restart-btn { border-color: var(--bad); color: var(--bad); background: #fff; }
 .restart-btn:hover { background: var(--bad-soft); }
 .budget-row { align-items: center; }
@@ -239,7 +239,7 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .modal h2 { margin: 0 0 8px; color: var(--brand); }
 .modal p { margin: 0; }
 @media (max-width: 640px) {
-  .intro-restart { position: static; margin-bottom: 10px; }
+  .intro-actions { position: static; margin-bottom: 10px; flex-wrap: wrap; }
   .intro .big { padding-right: 0; }
   .bar-restart { margin-left: 0; }
 }
@@ -353,3 +353,11 @@ h3 .th-help { font-size: .8rem; vertical-align: middle; margin-left: 6px; text-t
 .formula-line { font-weight: 700; color: var(--brand); background: #f3f6fb; padding: 6px 8px; border-radius: 6px; }
 .tip { font-size: .9rem; }
 @media print { .th-help { background: none; border: none; padding: 0; color: inherit; } .th-help .i, .tip { display: none; } }
+
+.saved-note { font-size: .85rem; font-weight: 700; color: var(--accent); padding: 4px 8px; border-radius: 999px; transition: background .3s; }
+.saved-note.pulse { background: var(--accent-soft); }
+.saved-note.bad { color: var(--bad); }
+.save-modal { max-width: 560px; }
+.save-modal textarea { width: 100%; font: .8rem/1.4 ui-monospace, Menlo, Consolas, monospace; padding: 8px; border: 2px solid var(--line); border-radius: 8px; resize: vertical; word-break: break-all; }
+.save-modal .msg { margin-top: 8px; }
+@media (max-width: 900px) { .intro-actions { position: static; margin-bottom: 10px; flex-wrap: wrap; } .intro .big { padding-right: 0; } }

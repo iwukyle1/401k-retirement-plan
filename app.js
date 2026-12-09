@@ -20,7 +20,60 @@
   let activeIdx = -1;
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+  let savedTimer = null;
+  const save = () => {
+    let ok = true;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; }
+    const n = document.getElementById("savedNote");
+    if (n) {
+      n.textContent = ok ? "✓ Saved" : "⚠️ Not saved on this device — use a save code";
+      n.classList.toggle("bad", !ok);
+      n.classList.add("pulse");
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(() => n.classList.remove("pulse"), 900);
+    }
+  };
+
+  // ---------- save codes (move work between devices) ----------
+  const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  async function pipe(bytes, stream) {
+    const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  // Remember graded portfolios in this browser, so loading an older save code can't unlock them.
+  const LOCKS = "qls-401k-locks";
+  const sigOf = (st) => (st.picks || []).map((p) => `${p.t}x${p.shares}`).sort().join(",") + `|${st.tradeDate}|${st.mmf ? 1 : 0}`;
+  function rememberLock() {
+    try {
+      const all = JSON.parse(localStorage.getItem(LOCKS) || "{}");
+      all[sigOf(S)] = { final: S.final, ans: S.ans, cmpAns: S.cmpAns, showAnswers: S.showAnswers, cmpShow: S.cmpShow };
+      localStorage.setItem(LOCKS, JSON.stringify(all));
+    } catch (e) { /* storage blocked */ }
+  }
+  function applyKnownLock(st) {
+    try {
+      const rec = JSON.parse(localStorage.getItem(LOCKS) || "{}")[sigOf(st)];
+      if (rec && !st.locked) Object.assign(st, rec, { locked: true, phase: "results" });
+    } catch (e) { /* ignore */ }
+    return st;
+  }
+  async function makeCode() {
+    const json = new TextEncoder().encode(JSON.stringify(S));
+    if (window.CompressionStream) return "401K2-" + b64url(await pipe(json, new CompressionStream("deflate-raw")));
+    let s = ""; json.forEach((b) => (s += String.fromCharCode(b)));
+    return "401K1-" + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function readCode(code) {
+    code = String(code || "").replace(/\s+/g, "");
+    const m = code.match(/^401K([12])-(.+)$/);
+    if (!m) throw new Error("bad");
+    const bytes = unb64url(m[2]);
+    const raw = m[1] === "2" ? await pipe(bytes, new DecompressionStream("deflate-raw")) : bytes;
+    const obj = JSON.parse(new TextDecoder().decode(raw));
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.picks)) throw new Error("bad");
+    return obj;
+  }
 
   function fresh() {
     return { v: 1, name: "", startDate: D.start_date, tradeDate: D.trade_date, budget: D.budget, phase: "pick", picks: [], mmf: false };
@@ -544,6 +597,7 @@
         when: new Date().toISOString(),
       };
       S.locked = true;
+      rememberLock();
       save();
       render();
     }
@@ -1127,7 +1181,7 @@
   });
   document.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("term")) { e.preventDefault(); showTermPop(e.target); }
-    if (e.key === "Escape") { hideTermPop(); $("vocabPanel").hidden = true; }
+    if (e.key === "Escape") { hideTermPop(); $("vocabPanel").hidden = true; $("savePanel").hidden = true; }
   });
   $("vocabBtn").addEventListener("click", () => openVocab(null));
   $("vocabClose").addEventListener("click", () => ($("vocabPanel").hidden = true));
@@ -1299,6 +1353,30 @@
     $("restartNo").focus();
   }));
   $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
+  $("saveCodeBtn").addEventListener("click", async () => {
+    $("savePanel").hidden = false;
+    $("copyMsg").textContent = ""; $("loadMsg").hidden = true; $("loadCode").value = "";
+    $("saveCode").value = "Making your code…";
+    try { $("saveCode").value = await makeCode(); } catch (e) { $("saveCode").value = "Sorry — couldn't make a code in this browser."; }
+  });
+  $("saveClose").addEventListener("click", () => ($("savePanel").hidden = true));
+  $("savePanel").addEventListener("click", (e) => { if (e.target.id === "savePanel") $("savePanel").hidden = true; });
+  $("copyCode").addEventListener("click", async () => {
+    $("saveCode").select();
+    try { await navigator.clipboard.writeText($("saveCode").value); $("copyMsg").textContent = "Copied! Paste it somewhere safe."; }
+    catch (e) { document.execCommand && document.execCommand("copy"); $("copyMsg").textContent = "Copied (or press Ctrl+C)."; }
+  });
+  $("loadBtn").addEventListener("click", async () => {
+    const m = $("loadMsg");
+    try {
+      const obj = await readCode($("loadCode").value);
+      S = applyKnownLock(obj); selected = null; save(); render();
+      flash(m, `✓ Loaded! You have ${S.picks.length} stock${S.picks.length === 1 ? "" : "s"}. Your work is now saved in this browser too.`, "ok");
+      setTimeout(() => { $("savePanel").hidden = true; window.scrollTo({ top: 0 }); }, 1200);
+    } catch (e) {
+      flash(m, "That code didn't work. Make sure you copied the whole code (it starts with 401K).", "error");
+    }
+  });
   $("restartConfirm").addEventListener("click", (e) => { if (e.target.id === "restartConfirm") $("restartConfirm").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("restartConfirm").hidden = true; });
   $("restartYes").addEventListener("click", () => {
