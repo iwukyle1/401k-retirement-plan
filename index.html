@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="masthead">
@@ -100,14 +100,18 @@
       <p>For each stock, fill in the last two columns, then click <strong>Check my answers</strong>.</p>
       <ul>
         <li><strong>Gain / loss</strong> = Value today − Cost. Round to the nearest cent. If you lost money, use a minus sign (like <code>-12.50</code>).</li>
-        <li><strong>% change</strong> = Gain / loss ÷ Cost × 100. Round to the nearest tenth of a percent (like <code>23.4</code> or <code>-8.1</code>).</li>
+        <li><strong>% change</strong> is your <strong>return on investment (ROI)</strong>. Round to the nearest <strong>hundredth</strong> of a percent (like <code>23.45</code> or <code>-8.10</code>).</li>
       </ul>
+      <div class="roi">
+        <div class="roi-formula">ROI = <span class="frac"><span>Value today − Price then</span><span>Price then</span></span> × 100</div>
+        <p class="small">"Price then" is what you paid (the <strong>Cost</strong> column). If you bought 1 share and the stock did <strong>not</strong> split, that is just (price today − price then) ÷ price then × 100. If you bought more than 1 share, or the stock split (✂️), use <strong>Value today</strong> and <strong>Cost</strong> so you count every share you own.</p>
+      </div>
     </div>
     <div class="table-scroll">
       <table class="portfolio results-table">
         <thead><tr>
           <th>Company</th><th class="num">Shares bought</th><th class="num">Price then</th><th class="num">Cost</th>
-          <th class="num">Shares now</th><th class="num">Price today</th><th class="num">Value today</th><th class="num">Gain / loss</th><th class="num">% change</th>
+          <th class="num">Shares now</th><th class="num">Price today</th><th class="num">Value today</th><th class="num">Gain / loss</th><th class="num">% change (ROI)</th>
         </tr></thead>
         <tbody id="resultRows"></tbody>
         <tfoot id="resultFoot"></tfoot>
@@ -150,6 +154,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

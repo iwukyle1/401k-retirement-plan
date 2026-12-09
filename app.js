@@ -275,7 +275,7 @@
     const v = parseNum(ans[kind]);
     if (isNaN(v)) return { ok: false, blank: !String(ans[kind] || "").trim() };
     const c = correctAnswers(r)[kind];
-    const tol = kind === "g" ? 0.011 : 0.06;
+    const tol = kind === "g" ? 0.011 : 0.006;
     if (Math.abs(v - c) <= tol) return { ok: true };
     if (Math.abs(-v - c) <= tol && c !== 0) return { ok: false, sign: true };
     return { ok: false };
@@ -307,7 +307,7 @@
     $("studentLine").textContent = `Bought at the close on ${fmtDate(S.tradeDate)} · Valued at the close on ${fmtDate(D.as_of)}`;
     $("rInvested").textContent = money(S.budget);
     $("rNow").textContent = money(total);
-    $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(1)}%)`;
+    $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(2)}%)`;
     $("rGain").className = "amt " + (gain >= 0 ? "good" : "bad");
 
     const quizCell = (r, kind) => {
@@ -321,12 +321,12 @@
       const res = S.checked ? grade(r, kind) : null;
       const cls = res ? (res.ok ? "right" : "wrong") : "";
       const hint = res && !res.ok
-        ? (res.blank ? "Fill this in" : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "Gain/loss ÷ Cost × 100")
+        ? (res.blank ? "Fill this in" : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "ROI: gain ÷ cost × 100, nearest hundredth")
         : "";
       return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(r.p.t)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(r.p.n)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${hint}</span>` : ""}</td>`;
     };
     const signed = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : "−"}${money(Math.abs(n))}</span>`;
-    const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
+    const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
       <td class="num">${r.p.shares}</td><td class="num">${money(r.p.p0)}</td><td class="num">${money(r.c)}</td>

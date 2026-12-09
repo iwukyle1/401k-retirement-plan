@@ -165,3 +165,10 @@ table.portfolio { width: 100%; border-collapse: collapse; margin: 6px 0 14px; fo
 .quiz-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0 4px; }
 .quiz-actions .msg { flex-basis: 100%; margin: 4px 0 0; }
 code { background: #fff; padding: 0 4px; border-radius: 4px; }
+
+.roi { margin-top: 8px; padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px dashed #9fb3da; }
+.roi p { margin: 6px 0 0; }
+.roi-formula { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--brand); }
+.frac { display: inline-flex; flex-direction: column; align-items: center; font-size: .95rem; }
+.frac span:first-child { border-bottom: 2px solid var(--brand); padding: 0 6px 2px; }
+.frac span:last-child { padding: 2px 6px 0; }
