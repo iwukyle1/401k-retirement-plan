@@ -269,6 +269,7 @@
     "Basic Materials": "raw materials like steel, paint, chemicals, gold and copper",
   };
   function renderReview() {
+    $("reviewPies").innerHTML = piesHTML("Your sectors vs. the S&P 500");
     const allSectors = [...new Set(Object.values(D.stocks).map((s) => s.sec).filter(Boolean))].sort();
     const mine = {};
     S.picks.forEach((p) => { const s = sectorOf(p.t); if (s) (mine[s] = mine[s] || []).push(p.n); });
@@ -293,6 +294,117 @@
           pick.map((t) => `<button type="button" class="idea" data-t="${esc(t)}"><b>${esc(D.stocks[t].n)}</b><span>${capOf(t) ? CAP_NAME[capOf(t)] + " · " : ""}${money(D.stocks[t].p0)}</span></button>`).join("") +
           `</div>`;
       }).join("")}</div>`;
+  }
+
+  // ---------- sector pie charts ----------
+  const SECTOR_COLORS = {
+    "Technology": "#2f6fdb", "Communication Services": "#8e5bd6", "Consumer Cyclical": "#e8833a",
+    "Consumer Defensive": "#2bae8e", "Healthcare": "#d9486f", "Financial Services": "#1f8fbf",
+    "Industrials": "#7a8699", "Energy": "#c9a227", "Utilities": "#5cbf4a", "Real Estate": "#b5651d",
+    "Basic Materials": "#4a5a8c", "Other": "#bbbbbb",
+  };
+  function myWeights() {
+    const dollars = {};
+    let total = 0;
+    S.picks.forEach((p) => {
+      const sec = sectorOf(p.t) || "Other";
+      const v = p.p0 * p.shares;
+      dollars[sec] = (dollars[sec] || 0) + v;
+      total += v;
+    });
+    const out = {};
+    Object.entries(dollars).forEach(([k, v]) => (out[k] = total ? (v / total) * 100 : 0));
+    return out;
+  }
+  function pieSVG(weights, title) {
+    const entries = Object.entries(weights).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
+    const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
+    let angle = -Math.PI / 2;
+    const R = 80, C = 90;
+    const parts = entries.map(([k, v]) => {
+      const frac = v / total;
+      const color = SECTOR_COLORS[k] || SECTOR_COLORS.Other;
+      if (frac >= 0.9999) return `<circle cx="${C}" cy="${C}" r="${R}" fill="${color}"><title>${esc(k)}: 100%</title></circle>`;
+      const a2 = angle + frac * 2 * Math.PI;
+      const x1 = C + R * Math.cos(angle), y1 = C + R * Math.sin(angle);
+      const x2 = C + R * Math.cos(a2), y2 = C + R * Math.sin(a2);
+      const large = frac > 0.5 ? 1 : 0;
+      angle = a2;
+      return `<path d="M${C},${C} L${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${color}" stroke="#fff" stroke-width="1.5"><title>${esc(k)}: ${(frac * 100).toFixed(1)}%</title></path>`;
+    }).join("");
+    return `<figure class="pie"><svg viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="${esc(title)}">${parts}</svg><figcaption>${esc(title)}</figcaption></figure>`;
+  }
+  function piesHTML(heading) {
+    const mine = myWeights();
+    const sp = (D.sp500_sectors && D.sp500_sectors.weights) || {};
+    const spTotal = Object.values(sp).reduce((s, v) => s + v, 0) || 100;
+    const sectors = [...new Set([...Object.keys(sp), ...Object.keys(mine)])]
+      .sort((x, y) => Math.max(mine[y] || 0, (sp[y] || 0) / spTotal * 100) - Math.max(mine[x] || 0, (sp[x] || 0) / spTotal * 100));
+    const rows = sectors.map((s) => {
+      const m = mine[s] || 0, b = ((sp[s] || 0) / spTotal) * 100;
+      const diff = m - b;
+      const note = Math.abs(diff) < 3 ? "" : diff > 0 ? `<span class="more">+${diff.toFixed(0)} more</span>` : `<span class="less">${diff.toFixed(0)} less</span>`;
+      return `<tr><td><span class="swatch" style="background:${SECTOR_COLORS[s] || SECTOR_COLORS.Other}"></span>${esc(s)}</td><td class="num">${m ? m.toFixed(1) + "%" : "—"}</td><td class="num">${b.toFixed(1)}%</td><td class="num small">${note}</td></tr>`;
+    }).join("");
+    return `<div class="pies-block"><h3>${esc(heading)}</h3>
+      <p class="muted small">Your pie shows how your money is split by sector (based on how much you spent on each stock). The S&amp;P 500 pie shows how the 500 biggest U.S. companies are split.</p>
+      <div class="pies">${pieSVG(mine, "Your stocks")}${Object.keys(sp).length ? pieSVG(sp, "S&P 500") : ""}
+        <table class="pie-table"><thead><tr><th>Sector</th><th class="num">You</th><th class="num">S&amp;P 500</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      </div>
+      ${D.sp500_sectors && D.sp500_sectors.source ? `<p class="muted small">S&amp;P 500 sectors: ${esc(D.sp500_sectors.source)}.</p>` : ""}</div>`;
+  }
+
+  // ---------- risk compared with the S&P 500 ----------
+  function riskHTML() {
+    let stockCost = 0, weighted = 0, small = 0;
+    const betas = [];
+    S.picks.forEach((p) => {
+      const s = D.stocks[p.t] || {};
+      const cost = p.p0 * p.shares;
+      const b = typeof s.b === "number" ? s.b : 1;
+      stockCost += cost;
+      weighted += cost * b;
+      if (capOf(p.t) === "small") small += cost;
+      if (typeof s.b === "number") betas.push([p.n, s.b]);
+    });
+    const leftover = remainingC() / 100;
+    const beta = weighted / S.budget; // money market and cash have a beta of 0
+    const verdict = beta >= 1.1 ? "riskier" : beta <= 0.9 ? "conservative" : "same";
+    const head = {
+      riskier: `Your plan was <strong>riskier</strong> than the S&amp;P 500.`,
+      conservative: `Your plan was <strong>more conservative</strong> (safer) than the S&amp;P 500.`,
+      same: `Your plan was <strong>about as risky</strong> as the S&amp;P 500.`,
+    }[verdict];
+    const reasons = [];
+    reasons.push(`Your plan's beta is <strong>${beta.toFixed(2)}</strong>. The S&amp;P 500's beta is 1.00. That means when the stock market went up or down 10%, your plan tended to go up or down about <strong>${(beta * 10).toFixed(1)}%</strong>.`);
+    betas.sort((x, y) => y[1] - x[1]);
+    if (betas.length >= 2) {
+      reasons.push(`Your bumpiest stock was <strong>${esc(betas[0][0])}</strong> (beta ${betas[0][1].toFixed(2)}). Your steadiest was <strong>${esc(betas[betas.length - 1][0])}</strong> (beta ${betas[betas.length - 1][1].toFixed(2)}).`);
+    }
+    reasons.push(`You own ${S.picks.length} companies. An S&amp;P 500 fund owns 500. With fewer companies, one bad stock can hurt your whole plan more.`);
+    const mine = myWeights();
+    const top = Object.entries(mine).sort((x, y) => y[1] - x[1])[0];
+    const sp = (D.sp500_sectors && D.sp500_sectors.weights) || {};
+    if (top && top[1] - (sp[top[0]] || 0) >= 15) {
+      reasons.push(`${top[1].toFixed(0)}% of your stock money is in <strong>${esc(top[0])}</strong>, compared with ${(sp[top[0]] || 0).toFixed(0)}% for the S&amp;P 500. Putting a lot in one sector adds risk.`);
+    }
+    if (stockCost && small / stockCost >= 0.2) {
+      reasons.push(`${(small / stockCost * 100).toFixed(0)}% of your stock money is in <strong>small cap</strong> companies, which tend to be riskier.`);
+    }
+    if (leftover > 0) {
+      reasons.push(S.mmf
+        ? `Keeping ${money(leftover)} in the money market made your plan a little safer, because money markets don't go down like stocks.`
+        : `You kept ${money(leftover)} as cash. Cash is safe, but it doesn't grow.`);
+    }
+    const pos = (v) => Math.max(0, Math.min(100, (v / 2) * 100));
+    return `<div class="risk-box risk-${verdict}"><h3>Was your plan risky?</h3>
+      <p class="risk-head">${head}</p>
+      <div class="risk-scale" aria-hidden="true"><div class="risk-track"></div>
+        <span class="risk-mark sp" style="left:${pos(1)}%"><i></i>S&amp;P 500</span>
+        <span class="risk-mark you" style="left:${pos(beta)}%"><i></i>You</span>
+        <span class="risk-end l">Safer</span><span class="risk-end r">Riskier</span></div>
+      <ul>${reasons.map((r) => `<li>${r}</li>`).join("")}</ul>
+      <p class="muted small"><strong>Beta</strong> measures how much a stock moves compared with the whole market, using weekly prices from ${fmtDate(S.tradeDate)} to ${fmtDate(D.as_of)}. Riskier plans can win big or lose big. Conservative plans usually grow more slowly but steadily.</p></div>`;
   }
 
   // ---------- gain / loss practice ----------
@@ -432,6 +544,7 @@
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
       `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
     renderCmpQuiz(cmp);
+    $("riskWrap").innerHTML = piesHTML("Your sectors vs. the S&P 500") + riskHTML();
   }
 
   // ---------- compare-your-plan practice ----------

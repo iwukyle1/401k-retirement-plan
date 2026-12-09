@@ -128,6 +128,50 @@ def shares_near(t, target):
     return float(ser.median())
 
 
+# S&P 500 sector weights (%), Yahoo sector names. Used only if the live SPY data can't be downloaded.
+# Source: Schwab sector table, weights as of 2/28/2026 (GICS names mapped to Yahoo's).
+SP500_SECTORS_FALLBACK = {
+    "Technology": 32.4, "Financial Services": 12.5, "Communication Services": 10.5,
+    "Consumer Cyclical": 10.0, "Healthcare": 9.8, "Industrials": 9.2, "Consumer Defensive": 5.4,
+    "Energy": 3.5, "Utilities": 2.5, "Basic Materials": 2.1, "Real Estate": 2.0,
+}
+YAHOO_SECTOR_KEYS = {
+    "technology": "Technology", "financial_services": "Financial Services",
+    "communication_services": "Communication Services", "consumer_cyclical": "Consumer Cyclical",
+    "healthcare": "Healthcare", "industrials": "Industrials", "consumer_defensive": "Consumer Defensive",
+    "energy": "Energy", "utilities": "Utilities", "basic_materials": "Basic Materials", "realestate": "Real Estate",
+}
+
+
+def sp500_sectors(today):
+    try:
+        raw = yf.Ticker("SPY").funds_data.sector_weightings or {}
+        out = {YAHOO_SECTOR_KEYS[k]: round(float(v) * 100, 1) for k, v in raw.items() if k in YAHOO_SECTOR_KEYS and v}
+        if len(out) >= 8 and 90 <= sum(out.values()) <= 110:
+            return {"weights": out, "source": f"SPY fund holdings from Yahoo Finance, {today.strftime('%B %Y')}"}
+        print("SPY sector data looked wrong:", raw)
+    except Exception as e:
+        print("SPY sector download failed:", e)
+    return {"weights": SP500_SECTORS_FALLBACK, "source": "S&P 500 sector weights as of February 28, 2026 (Charles Schwab)"}
+
+
+def weekly_beta(sub, spy_sub, d0):
+    """How much a stock moved compared with the S&P 500 (SPY), using weekly prices since the start date."""
+    try:
+        a = sub["Close"].dropna()
+        b = spy_sub["Close"].dropna()
+        a = a[[ts.date() >= d0 for ts in a.index]].resample("W-FRI").last()
+        b = b[[ts.date() >= d0 for ts in b.index]].resample("W-FRI").last()
+        ra, rb = a.pct_change(), b.pct_change()
+        both = ra.to_frame("a").join(rb.to_frame("b"), how="inner").dropna()
+        if len(both) < 26 or both["b"].var() == 0:
+            return None
+        return round(float(both["a"].cov(both["b"]) / both["b"].var()), 2)
+    except Exception as e:
+        print("beta failed", e)
+        return None
+
+
 def update_meta(tickers, last_price, today, target=None):
     """Sector and an equivalent share count for each company, cached in data/meta.json."""
     meta = {}
@@ -252,6 +296,8 @@ def main():
         override = CONFIG.get("start_cap_overrides_billions", {}).get(t)
         if override:
             entry["c0"] = override
+        if "SPY" in frames:
+            entry["b"] = weekly_beta(frames[t], frames["SPY"], dt.date.fromisoformat(s["d0"]))
         stocks[t] = entry
     spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
     if not spy or len(stocks) < 50:
@@ -269,6 +315,7 @@ def main():
         "money_market": money_market_growth(dt.date.fromisoformat(spy["d0"]),
                                             dt.date.fromisoformat(spy["d1"]),
                                             previous.get("money_market")),
+        "sp500_sectors": sp500_sectors(today),
         "stocks": dict(sorted(stocks.items(), key=lambda kv: kv[1]["n"].lower())),
         "skipped": skipped,
     }

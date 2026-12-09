@@ -191,3 +191,35 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .cmp-eq { font-weight: 600; padding-top: 6px; }
 .cmp-ans .ans { width: 120px; }
 .cmp-quiz .msg { margin: 10px 0 0; }
+
+/* sector pies */
+.pies-block { margin: 14px 0 6px; }
+.pies-block h3 { margin: 0 0 4px; }
+.pies { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.pie { margin: 0; text-align: center; }
+.pie figcaption { font-weight: 700; margin-top: 4px; color: var(--brand); }
+.pie-table { border-collapse: collapse; font-size: .88rem; flex: 1 1 280px; }
+.pie-table th, .pie-table td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.pie-table th { font-size: .72rem; text-transform: uppercase; color: var(--muted); }
+.pie-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.pie-table .more { color: #8a5a00; font-weight: 600; }
+.pie-table .less { color: var(--muted); }
+
+/* risk */
+.risk-box { margin: 18px 0 6px; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--line); background: #f7f9fc; }
+.risk-box h3 { margin: 0 0 6px; }
+.risk-head { font-size: 1.1rem; margin: 0 0 10px; }
+.risk-riskier { border-color: #efb7b1; background: #fff6f5; }
+.risk-conservative { border-color: #a8d8bd; background: #f4fbf7; }
+.risk-scale { position: relative; height: 54px; margin: 6px 10px 10px; }
+.risk-track { position: absolute; left: 0; right: 0; top: 22px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #5cbf4a, #f2c94c 50%, #d9486f); }
+.risk-mark { position: absolute; top: 0; transform: translateX(-50%); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.risk-mark i { position: absolute; left: 50%; top: 16px; width: 3px; height: 22px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+.risk-mark.you { top: auto; bottom: -4px; color: var(--brand); }
+.risk-mark.you i { top: -26px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--brand); border: 2px solid #fff; }
+.risk-end { position: absolute; bottom: -4px; font-size: .72rem; color: var(--muted); }
+.risk-end.l { left: -6px; } .risk-end.r { right: -6px; }
+.risk-box ul { margin: 6px 0 8px; padding-left: 20px; }
+.risk-box li { margin-bottom: 4px; }
+@media print { .pie svg, .swatch, .risk-track { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
