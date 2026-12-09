@@ -251,3 +251,21 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .tab.active { background: var(--brand); color: #fff; }
 
 .choice-or { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #cfe6d9; font-weight: 600; }
+
+.calc-it { font-size: 1.05rem; color: var(--brand); }
+.results-table tfoot .quiz-cell { font-weight: 400; }
+
+/* mistake explanations */
+.explain { flex-basis: 100%; margin-top: 6px; padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px solid #efb7b1; }
+.explain h4 { margin: 0 0 6px; color: var(--bad); }
+.explain ul { margin: 0; padding-left: 20px; }
+.explain li { margin-bottom: 5px; font-size: .92rem; }
+.cmp-ans .hint { white-space: normal; max-width: 320px; }
+/* grade (printout only) */
+.print-only { display: none; }
+.grade-box { align-items: center; gap: 16px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; margin: 8px 0 12px; }
+.grade-pct { font-size: 2rem; font-weight: 800; }
+@media print {
+  .print-only { display: flex !important; }
+  .explain, #quizMsg { display: none !important; }
+}

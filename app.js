@@ -464,6 +464,75 @@
   }
   const quizDone = () => S.showAnswers || S.allRight;
 
+  // Explain what probably went wrong, so students learn from the mistake.
+  function explain(kind, raw, it, res, userG) {
+    const v = parseNum(raw);
+    const c = it.ctx;
+    const right = it.ans[kind];
+    const eq = (x) => isFinite(x) && (Math.abs(v - round2(x)) < 0.006 || Math.abs(v - x) < 0.006);
+    const trunc2 = (x) => Math.trunc(x * 100) / 100;
+    const unit = kind === "g" ? "cent" : "hundredth";
+    if (res.round) return `Your answer is rounded too much. Round to 2 decimal places (the nearest ${unit}).`;
+    if (res.sign) {
+      return kind === "g"
+        ? (right < 0 ? `Value today (${money(c.value)}) is less than Cost (${money(c.cost)}), so this is a loss. A loss is negative — put a minus sign in front.`
+                     : `Value today (${money(c.value)}) is more than Cost (${money(c.cost)}), so this is a gain. A gain is positive — remove the minus sign.`)
+        : (right < 0 ? "This investment lost money, so the percent change is negative. Put a minus sign in front."
+                     : "This investment gained money, so the percent change is positive. Remove the minus sign.");
+    }
+    if (Math.abs(v - trunc2(right)) < 1e-9 && Math.abs(trunc2(right) - round2(right)) > 1e-9) {
+      return "Close! You cut off the extra digits instead of rounding. Look at the third decimal place: if it's 5 or more, round the second decimal place up.";
+    }
+    if (kind === "g") {
+      if (eq(c.value + c.cost)) return "You added Value today and Cost. Gain/loss means subtract: Value today − Cost.";
+      if (c.perShare && c.nowShares !== 1 && eq(c.p1 - c.p0)) {
+        return `It looks like you subtracted the price of one share (${money(c.p1)} − ${money(c.p0)}). ` +
+          (c.f !== 1 ? `The stock split, so you now own ${shareFmt(c.nowShares)} shares.` : `You own ${shareFmt(c.nowShares)} shares.`) +
+          " Use Value today − Cost so you count all of your shares.";
+      }
+      if (eq(c.value)) return "That's the Value today. Gain/loss is how much it changed: Value today − Cost.";
+      if (c.isTotal && eq(c.value - c.stockCost)) return `For the whole 401k, subtract the full ${money(S.budget)} you started with.`;
+      return `Gain/loss = Value today (${money(c.value)}) − Cost (${money(c.cost)}). Check your subtraction.`;
+    }
+    // percent change (ROI)
+    const g = it.ans.g;
+    if (eq((g / c.value) * 100)) return `You divided by Value today (${money(c.value)}). ROI divides by what you paid: Cost (${money(c.cost)}).`;
+    if (eq(g / c.cost)) return "You forgot to multiply by 100. Gain/loss ÷ Cost gives a decimal; × 100 turns it into a percent.";
+    if (eq((c.value / c.cost) * 100)) return "You did Value today ÷ Cost × 100. That's the new value as a percent of what you paid. Use Gain/loss ÷ Cost × 100 instead (or subtract 100 from your answer).";
+    if (eq(c.value / c.cost)) return "You did Value today ÷ Cost. Use Gain/loss ÷ Cost, then multiply by 100.";
+    if (c.perShare && c.f !== 1 && eq(((c.p1 - c.p0) / c.p0) * 100)) {
+      return `You compared the price of one share today (${money(c.p1)}) with the price then (${money(c.p0)}). The stock split, so one share then became ${shareFmt(c.f)} shares. Use Gain/loss ÷ Cost × 100.`;
+    }
+    if (c.isTotal && eq((g / c.stockCost) * 100)) return `For the whole 401k, divide by the full ${money(S.budget)} you started with, not just what you spent on stocks.`;
+    const ug = parseNum(userG);
+    if (!isNaN(ug) && Math.abs(ug - g) > 0.004 && eq((ug / c.cost) * 100)) {
+      return "Your method is right, but you used your gain/loss answer, which isn't correct yet. Fix the gain/loss first, then redo this one.";
+    }
+    return `ROI = Gain/loss ÷ Cost (${money(c.cost)}) × 100. Check your division, and make sure your gain/loss is right first.`;
+  }
+
+  // First-try record, used for the grade on the printout.
+  function recordFirstTries(entries) {
+    S.first = S.first || {};
+    entries.forEach(([id, raw, ok]) => {
+      if (id in S.first) return;
+      if (!String(raw || "").trim()) return; // blank: not attempted yet
+      S.first[id] = ok;
+    });
+  }
+
+  const gradeInfo = { items: 0, cmp: 0 };
+  function renderGrade() {
+    const totalQs = gradeInfo.items + gradeInfo.cmp;
+    const first = S.first || {};
+    const firstRight = Object.values(first).filter(Boolean).length;
+    const tried = Object.keys(first).length;
+    const pct = totalQs ? (firstRight / totalQs) * 100 : 0;
+    const missing = totalQs - tried;
+    $("gradeBox").innerHTML = `<div class="grade-pct">${pct.toFixed(0)}%</div>
+      <div><strong>Calculation grade</strong><br>${firstRight} of ${totalQs} answers correct on the first try${missing > 0 ? ` · ${missing} not answered` : ""}${S.showAnswers || S.cmpShow ? " · used “Show me the correct answers”" : ""}</div>`;
+  }
+
   // ---------- results ----------
   function renderResults() {
     const rows = [];
@@ -481,63 +550,105 @@
     }
     const leftover = remainingC() / 100;
     const mmfGrowth = (D.money_market && D.money_market.growth) || 1;
-    const leftoverNow = S.mmf ? leftover * mmfGrowth : leftover;
-    const total = value + leftoverNow;
-    const gain = total - S.budget;
+    // totals are built from the rounded numbers students see, so their adding matches ours
+    const costR = round2(rows.reduce((s, r) => s + round2(r.c), 0));
+    const valueR = round2(rows.reduce((s, r) => s + round2(r.v), 0));
+    const leftoverNow = round2(S.mmf ? leftover * mmfGrowth : leftover);
+    const total = round2(valueR + leftoverNow);
+    const gain = round2(total - S.budget);
+
+    // every gain/loss and % change the students must calculate
+    const items = rows.map((r) => ({ key: r.p.t, label: r.p.n, ans: correctAnswers(r), hintG: "Value today − Cost", hintP: "ROI: gain ÷ cost × 100",
+      ctx: { cost: round2(r.c), value: round2(r.v), p0: r.p.p0, p1: r.p1, f: r.f, nowShares: r.nowShares, perShare: true } }));
+    const stocksAns = { g: round2(valueR - costR), p: (round2(valueR - costR) / costR) * 100 };
+    items.push({ key: "_stocks", label: "Stocks total", ans: stocksAns, hintG: "Total value today − total cost", hintP: "Stocks gain ÷ stocks cost × 100", ctx: { cost: costR, value: valueR } });
+    const mmfAns = { g: round2(leftoverNow - leftover), p: leftover ? (round2(leftoverNow - leftover) / leftover) * 100 : 0 };
+    if (leftover > 0 && S.mmf) items.push({ key: "_mmf", label: "High-yield money market", ans: mmfAns, hintG: "Value today − amount you put in", hintP: "Interest earned ÷ amount put in × 100", ctx: { cost: leftover, value: leftoverNow } });
+    const totalAns = { g: gain, p: (gain / S.budget) * 100 };
+    items.push({ key: "_total", label: "Total 401k", ans: totalAns, hintG: "Total worth today − " + money(S.budget), hintP: "Total gain ÷ " + money(S.budget) + " × 100", ctx: { cost: S.budget, value: total, isTotal: true, stockCost: costR } });
+    const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
+    const gradeItem = (it, kind) => gradeRaw(((S.ans && S.ans[it.key]) || {})[kind], it.ans[kind], kind === "g" ? 0.004 : 0.006);
+    const done = quizDone();
 
     $("asOf").textContent = fmtDate(D.as_of);
     $("studentLine").textContent = `Bought at the close on ${fmtDate(S.tradeDate)} · Valued at the close on ${fmtDate(D.as_of)}`;
     $("rInvested").textContent = money(S.budget);
     $("rNow").textContent = money(total);
-    $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(2)}%)`;
-    $("rGain").className = "amt " + (gain >= 0 ? "good" : "bad");
+    if (done) {
+      $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${totalAns.p.toFixed(2)}%)`;
+      $("rGain").className = "amt " + (gain >= 0 ? "good" : "bad");
+    } else {
+      $("rGain").innerHTML = `<span class="calc-it">You calculate it! ↓</span>`;
+      $("rGain").className = "amt";
+    }
 
-    const quizCell = (r, kind) => {
-      const correct = correctAnswers(r);
+    const signed = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : "−"}${money(Math.abs(n))}</span>`;
+    const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
+    const quizCell = (key, kind) => {
+      const it = byKey[key];
+      const correct = it.ans;
       if (S.showAnswers) {
-        const mine = grade(r, kind).ok;
+        const mine = gradeItem(it, kind).ok;
         const val = kind === "g" ? signed(correct.g) : pctCell(correct.p);
         return `<td class="num">${val}${S.checked ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
       }
-      const ans = (S.ans && S.ans[r.p.t]) || {};
-      const res = S.checked ? grade(r, kind) : null;
+      const ans = (S.ans && S.ans[key]) || {};
+      const res = S.checked ? gradeItem(it, kind) : null;
       const cls = res ? (res.ok ? "right" : "wrong") : "";
       const hint = res && !res.ok
-        ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "ROI: gain ÷ cost × 100, nearest hundredth")
+        ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? it.hintG : it.hintP + ", nearest hundredth")
         : "";
-      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(r.p.t)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(r.p.n)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${hint}</span>` : ""}</td>`;
+      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(key)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(it.label)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</td>`;
     };
-    const signed = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : "−"}${money(Math.abs(n))}</span>`;
-    const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
       <td class="num">${r.p.shares}</td><td class="num">${money(r.p.p0)}</td><td class="num">${money(r.c)}</td>
       <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">✂️</span>' : ""}</td>
       <td class="num">${money(r.p1)}</td><td class="num"><b>${money(r.v)}</b></td>
-      ${quizCell(r, "g")}${quizCell(r, "p")}</tr>` +
+      ${quizCell(r.p.t, "g")}${quizCell(r.p.t, "p")}</tr>` +
       (r.f !== 1 ? `<tr class="split-row"><td colspan="9"><span class="split">✂️ Stock split</span> ${splitStory(r)}</td></tr>` : "")).join("");
 
-    let foot = `<tr><td>Stocks total</td><td></td><td></td><td class="num">${money(cost)}</td><td></td><td></td><td class="num">${money(value)}</td><td class="num">${signed(value - cost)}</td><td class="num">${pctCell((value - cost) / cost * 100)}</td></tr>`;
+    let foot = `<tr><td>Stocks total</td><td></td><td></td><td class="num">${money(costR)}</td><td></td><td></td><td class="num">${money(valueR)}</td>${quizCell("_stocks", "g")}${quizCell("_stocks", "p")}</tr>`;
     if (leftover > 0) {
       foot += S.mmf
-        ? `<tr class="sub"><td>High-yield money market</td><td></td><td></td><td class="num">${money(leftover)}</td><td></td><td></td><td class="num">${money(leftoverNow)}</td><td class="num">${signed(leftoverNow - leftover)}</td><td class="num">${pctCell((mmfGrowth - 1) * 100)}</td></tr>`
+        ? `<tr class="sub"><td>High-yield money market</td><td></td><td></td><td class="num">${money(leftover)}</td><td></td><td></td><td class="num">${money(leftoverNow)}</td>${quizCell("_mmf", "g")}${quizCell("_mmf", "p")}</tr>`
         : `<tr class="sub"><td>Cash not invested</td><td></td><td></td><td class="num">${money(leftover)}</td><td></td><td></td><td class="num">${money(leftover)}</td><td class="num">${signed(0)}</td><td class="num">${pctCell(0)}</td></tr>`;
     }
-    foot += `<tr><td>Total 401k</td><td></td><td></td><td class="num">${money(S.budget)}</td><td></td><td></td><td class="num">${money(total)}</td><td class="num">${signed(gain)}</td><td class="num">${pctCell(gain / S.budget * 100)}</td></tr>`;
+    foot += `<tr><td>Total 401k</td><td></td><td></td><td class="num">${money(S.budget)}</td><td></td><td></td><td class="num">${money(total)}</td>${quizCell("_total", "g")}${quizCell("_total", "p")}</tr>`;
     $("resultFoot").innerHTML = foot;
     $("splitNote").hidden = !anySplit;
-    $("barsWrap").hidden = !quizDone();
-    $("checkBtn").hidden = quizDone();
-    $("showAnswersBtn").hidden = quizDone() || (S.tries || 0) < 2;
-    $("quizBox").classList.toggle("done", quizDone());
+    $("barsWrap").hidden = !done;
+    $("checkBtn").hidden = done;
+    $("showAnswersBtn").hidden = done || (S.tries || 0) < 2;
+    $("quizBox").classList.toggle("done", done);
+    if (S.justChecked) {
+      const entries = [];
+      items.forEach((it) => ["g", "p"].forEach((k) => entries.push([`${it.key}|${k}`, ((S.ans || {})[it.key] || {})[k], gradeItem(it, k).ok])));
+      recordFirstTries(entries);
+      S.justChecked = false;
+      save();
+    }
+    // explain each mistake
+    const explainList = [];
+    if (S.checked && !S.showAnswers) {
+      items.forEach((it) => ["g", "p"].forEach((k) => {
+        const raw = ((S.ans || {})[it.key] || {})[k];
+        const res = gradeItem(it, k);
+        if (res.ok || res.blank) return;
+        explainList.push(`<li><strong>${esc(it.label)} — ${k === "g" ? "Gain/loss" : "% change"}:</strong> ${explain(k, raw, it, res, ((S.ans || {})[it.key] || {}).g)}</li>`);
+      }));
+    }
+    $("quizExplain").innerHTML = explainList.length ? `<h4>Why some answers are wrong</h4><ul>${explainList.join("")}</ul>` : "";
+    $("quizExplain").hidden = !explainList.length;
+    gradeInfo.items = items.length * 2;
     if (S.checked) {
       let right = 0;
-      rows.forEach((r) => { if (grade(r, "g").ok) right++; if (grade(r, "p").ok) right++; });
-      const total = rows.length * 2;
+      items.forEach((it) => { if (gradeItem(it, "g").ok) right++; if (gradeItem(it, "p").ok) right++; });
+      const totalQs = items.length * 2;
       const m = $("quizMsg");
-      if (S.showAnswers) flash(m, `You got ${right} of ${total} correct. The correct answers are shown above.`);
-      else if (right === total) flash(m, `🎉 All ${total} answers are correct! Great work. Scroll down to see which stocks did best.`, "ok");
-      else flash(m, `You got ${right} of ${total} correct. Fix the boxes marked ✗ and check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
+      if (S.showAnswers) flash(m, `You got ${right} of ${totalQs} correct. The correct answers are shown above.`);
+      else if (right === totalQs) flash(m, `🎉 All ${totalQs} answers are correct! Great work. Scroll down to see which stocks did best.`, "ok");
+      else flash(m, `You got ${right} of ${totalQs} correct. Fix the boxes marked ✗ and check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
     } else {
       $("quizMsg").hidden = true;
     }
@@ -564,6 +675,7 @@
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
       `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
     renderCmpQuiz(cmp);
+    renderGrade();
     $("riskWrap").innerHTML = piesHTML("Your sectors vs. the S&P 500") + riskHTML();
   }
 
@@ -577,6 +689,20 @@
     const show = S.cmpShow;
     const checked = S.cmpChecked;
     let right = 0;
+    gradeInfo.cmp = qs.length;
+    if (S.cmpJustChecked) {
+      recordFirstTries(qs.map((q) => [`cmp|${q.key}`, A[q.key], gradeRaw(A[q.key], q.correct, 0.004).ok]));
+      S.cmpJustChecked = false;
+      save();
+    }
+    const cmpExplain = (q, res) => {
+      const v = parseNum(A[q.key]);
+      if (res.blank) return "Fill this in";
+      if (res.round) return "Round to 2 decimal places (the nearest cent).";
+      if (res.sign) return q.correct < 0 ? `Your plan is worth less than ${q.label}, so the answer is negative. Put a minus sign in front.` : `Your plan is worth more than ${q.label}, so the answer is positive. Remove the minus sign.`;
+      if (Math.abs(v - round2(plan + q.other)) < 0.006) return "You added. Subtract: Your plan − " + q.label + ".";
+      return `Subtract: ${money(plan)} − ${money(q.other)}. Check your subtraction.`;
+    };
     const rowsHtml = qs.map((q) => {
       const res = checked ? gradeRaw(A[q.key], q.correct, 0.004) : null;
       if (res && res.ok) right++;
@@ -585,7 +711,7 @@
         cell = `<b>${q.correct >= 0 ? "" : "−"}${money(Math.abs(q.correct))}</b>${checked ? (res.ok ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}`;
       } else {
         const cls = res ? (res.ok ? "right" : "wrong") : "";
-        const hint = res && !res.ok ? (res.blank ? "Fill this in" : res.round ? "Round to the nearest cent (2 decimal places)" : res.sign ? "Right number, wrong sign" : "Your plan − " + q.label) : "";
+        const hint = res && !res.ok ? cmpExplain(q, res) : "";
         cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
       }
       return `<div class="cmp-row"><div class="cmp-eq">Your plan <span class="muted">(${money(plan)})</span> − ${esc(q.label)} <span class="muted">(${money(q.other)})</span> =</div><div class="cmp-ans">${cell}</div></div>`;
@@ -725,7 +851,7 @@
     S.phase = "results"; save(); render();
     window.scrollTo({ top: $("results").offsetTop - 10, behavior: "smooth" });
   });
-  $("resultRows").addEventListener("input", (e) => {
+  document.querySelector(".results-table").addEventListener("input", (e) => {
     const i = e.target.closest("input.ans");
     if (!i) return;
     S.ans = S.ans || {};
@@ -733,15 +859,16 @@
     S.ans[i.dataset.t][i.dataset.k] = i.value;
     save();
   });
-  $("resultRows").addEventListener("keydown", (e) => {
+  document.querySelector(".results-table").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.closest("input.ans")) $("checkBtn").click();
   });
   $("checkBtn").addEventListener("click", () => {
     S.checked = true;
+    S.justChecked = true;
     S.tries = (S.tries || 0) + 1;
     save(); render();
     // all right?
-    const allRight = [...document.querySelectorAll("#resultRows input.ans")].every((i) => i.classList.contains("right"));
+    const allRight = [...document.querySelectorAll(".results-table input.ans")].every((i) => i.classList.contains("right"));
     if (allRight && !S.allRight) { S.allRight = true; save(); render(); }
     $("quizMsg").scrollIntoView({ behavior: "smooth", block: "center" });
   });
@@ -757,7 +884,7 @@
     if (e.key === "Enter" && e.target.closest("input.ans") && $("cmpCheck")) $("cmpCheck").click();
   });
   $("cmpQuiz").addEventListener("click", (e) => {
-    if (e.target.id === "cmpCheck") { S.cmpChecked = true; S.cmpTries = (S.cmpTries || 0) + 1; save(); render(); }
+    if (e.target.id === "cmpCheck") { S.cmpChecked = true; S.cmpJustChecked = true; S.cmpTries = (S.cmpTries || 0) + 1; save(); render(); }
     if (e.target.id === "cmpShow") { S.cmpShow = true; S.cmpChecked = true; save(); render(); }
   });
   $("printBtn").addEventListener("click", () => window.print());

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header class="masthead">
@@ -121,14 +121,15 @@
   <section id="results" class="card" hidden>
     <h2>Fast forward to today: <span id="asOf"></span></h2>
     <p id="studentLine" class="muted"></p>
+    <div id="gradeBox" class="grade-box print-only"></div>
     <div class="summary">
       <div class="tile"><span class="label">You invested</span><span id="rInvested" class="amt"></span></div>
       <div class="tile"><span class="label">Your 401k is worth</span><span id="rNow" class="amt"></span></div>
-      <div class="tile"><span class="label">Gain / loss</span><span id="rGain" class="amt"></span></div>
+      <div class="tile"><span class="label">Total gain / loss</span><span id="rGain" class="amt"></span></div>
     </div>
     <div id="quizBox" class="quiz-box">
       <h3>Your turn: calculate your gain or loss</h3>
-      <p>For each stock, fill in the last two columns, then click <strong>Check my answers</strong>.</p>
+      <p>Fill in the last two columns for <strong>each stock</strong> and for the <strong>total rows</strong> at the bottom (Stocks total, money market if you used one, and Total 401k). Then click <strong>Check my answers</strong>.</p>
       <ul>
         <li><strong>Gain / loss</strong> = Value today − Cost. Round to the nearest cent. If you lost money, use a minus sign (like <code>-12.50</code>).</li>
         <li><strong>% change</strong> is your <strong>return on investment (ROI)</strong>. Round to the nearest <strong>hundredth</strong> of a percent (like <code>23.45</code> or <code>-8.10</code>).</li>
@@ -152,6 +153,7 @@
       <button id="checkBtn" class="btn primary">Check my answers</button>
       <button id="showAnswersBtn" class="btn ghost" hidden>Show me the correct answers</button>
       <p id="quizMsg" class="msg" hidden></p>
+      <div id="quizExplain" class="explain" hidden></div>
     </div>
     <div id="splitNote" class="split-box" hidden>
       <h3>✂️ What is a stock split?</h3>
@@ -192,6 +194,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
