@@ -686,9 +686,136 @@
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
       `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
     renderCmpQuiz(cmp);
+    futPlan = total;
+    renderFuture();
     renderGrade();
     $("riskWrap").innerHTML = piesHTML("Your sectors vs. the S&P 500") + riskHTML();
   }
+
+
+  // ---------- "What if you kept going?" retirement projection ----------
+  let futPlan = 0; // the plan's value today, set by renderResults
+  function futureRates() {
+    const yearsHeld = Math.max(1, (new Date(D.as_of) - new Date(S.tradeDate)) / (365.25 * 24 * 3600 * 1000));
+    const mine = (Math.pow(futPlan / S.budget, 1 / yearsHeld) - 1) * 100;
+    const spyVal = D.spy ? S.budget / D.spy.p0 * D.spy.f * (D.spy.d || 1) * D.spy.p1 : 0;
+    const spy = D.spy ? (Math.pow(spyVal / S.budget, 1 / yearsHeld) - 1) * 100 : 10;
+    const mm = D.money_market && D.money_market.current_rate != null ? D.money_market.current_rate : 4;
+    return { yearsHeld, mine: round2(mine), spy: round2(spy), mm: round2(mm) };
+  }
+  function futureSettings() {
+    const rates = futureRates();
+    const f = Object.assign({ age: 27, contrib: S.budget, mode: "longrun", custom: 7 }, S.fut || {});
+    const modes = {
+      mine: { label: `My plan's yearly return (${rates.mine.toFixed(2)}%)`, rate: rates.mine },
+      spy: { label: `S&P 500, last ${Math.round(rates.yearsHeld)} years (${rates.spy.toFixed(2)}%)`, rate: rates.spy },
+      longrun: { label: "Stock market long-run average (10.00%)", rate: 10 },
+      mm: { label: `Money market (${rates.mm.toFixed(2)}%)`, rate: rates.mm },
+      custom: { label: "Choose my own rate", rate: Number(f.custom) || 0 },
+    };
+    return { f, rates, modes, rate: (modes[f.mode] || modes.longrun).rate };
+  }
+  function renderFuture() {
+    const { f, rates, modes } = futureSettings();
+    $("futureWrap").innerHTML = `<h3>🚀 What if you kept going?</h3>
+      <p>Your 401k is worth <strong>${money(futPlan)}</strong> today. Most people keep adding money to their 401k every year until they retire, around age 65. Let's see what could happen.</p>
+      <p class="muted small">Your plan grew about <strong>${rates.mine.toFixed(2)}% per year</strong> on average. (That's the yearly rate that turns ${money(S.budget)} into ${money(futPlan)} in ${rates.yearsHeld.toFixed(0)} years: (${money(futPlan)} ÷ ${money(S.budget)})<sup>1/${rates.yearsHeld.toFixed(0)}</sup> − 1.)</p>
+      <div class="fut-inputs">
+        <label>Your age now <input id="futAge" type="number" min="18" max="64" step="1" value="${esc(f.age)}"></label>
+        <label>Money you add each year <span class="ans-wrap"><span class="unit">$</span><input id="futContrib" type="number" min="0" step="100" value="${esc(f.contrib)}"></span></label>
+        <fieldset><legend>Yearly growth rate</legend>
+          ${Object.entries(modes).map(([k, m]) => `<label class="radio"><input type="radio" name="futMode" value="${k}" ${f.mode === k ? "checked" : ""}> ${esc(m.label)}${k === "custom" ? ` <input id="futCustom" type="number" step="0.5" min="-20" max="30" value="${esc(f.custom)}" class="fut-custom">%` : ""}</label>`).join("")}
+        </fieldset>
+      </div>
+      <div id="futOut"></div>`;
+    renderFutureOut();
+  }
+  function renderFutureOut() {
+    const { f, rate } = futureSettings();
+    const age = Math.max(18, Math.min(64, Math.round(Number(f.age) || 27)));
+    const n = 65 - age;
+    const r = rate / 100;
+    const C = Math.max(0, Number(f.contrib) || 0);
+    const P = futPlan;
+    // year-by-year: grow, then add this year's money
+    const pts = [{ age, bal: P, put: P }];
+    let bal = P, put = P;
+    for (let y = 1; y <= n; y++) { bal = bal * (1 + r) + C; put += C; pts.push({ age: age + y, bal, put }); }
+    const fv = bal;
+    const growthOnly = P * Math.pow(1 + r, n);
+    const fromContrib = fv - growthOnly;
+    const totalPut = C * n;
+    const earned = fv - P - totalPut;
+    // chart
+    const W = 640, H = 220, padL = 70, padB = 28, padT = 10;
+    const maxV = Math.max(...pts.map((p) => Math.max(p.bal, p.put)), 1);
+    const x = (i) => padL + (i / Math.max(1, n)) * (W - padL - 10);
+    const y = (v) => padT + (1 - Math.max(0, v) / maxV) * (H - padT - padB);
+    const line = (key) => pts.map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => `<g><line x1="${padL}" x2="${W - 10}" y1="${y(maxV * t)}" y2="${y(maxV * t)}" class="grid"/><text x="${padL - 6}" y="${y(maxV * t) + 4}" text-anchor="end">${t ? "$" + (maxV * t >= 1e6 ? (maxV * t / 1e6).toFixed(1) + "M" : Math.round(maxV * t / 1000) + "k") : "$0"}</text></g>`).join("");
+    const xt = pts.filter((p, i) => i === 0 || i === n || (p.age % 10 === 0)).map((p) => `<text x="${x(p.age - age)}" y="${H - 8}" text-anchor="middle">${p.age}</text>`).join("");
+    const area = `${padL},${y(0)} ${line("bal")} ${x(n)},${y(0)}`;
+    $("futOut").innerHTML = n <= 0 ? `<p class="msg">Pick an age under 65.</p>` : `
+      <div class="fut-result">
+        <div class="tile mine"><span class="label">At age 65 you could have</span><span class="amt">${money(fv)}</span><p>${n} years of growing at ${rate.toFixed(2)}% per year</p></div>
+        <div class="tile"><span class="label">Money you put in</span><span class="amt">${money(S.budget + totalPut)}</span><p>${money(S.budget)} at the start + ${money(C)} × ${n} years</p></div>
+        <div class="tile"><span class="label">Growth (money your money made)</span><span class="amt ${earned + (P - S.budget) >= 0 ? "good" : "bad"}">${money(fv - S.budget - totalPut)}</span><p>That's compound growth at work.</p></div>
+      </div>
+      <svg class="fut-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="401k balance by age">
+        ${ticks}<polygon points="${area}" class="area"/><polyline points="${line("bal")}" class="bal"/><polyline points="${line("put")}" class="put"/>${xt}
+      </svg>
+      <p class="legend"><span class="key bal"></span> Your 401k balance <span class="key put"></span> Money you put in</p>
+      <div class="formula">
+        <p><strong>The math:</strong> each year your money grows by ${rate.toFixed(2)}%, then you add ${money(C)}.</p>
+        <p><span>Future value = P × (1 + r)<sup>n</sup> + C ×</span> <span class="frac"><span>(1 + r)<sup>n</sup> − 1</span><span>r</span></span></p>
+        <p class="muted small">P = ${money(P)} (your 401k today), r = ${rate.toFixed(2)}% = ${(r).toFixed(4)}, n = ${n} years, C = ${money(C)} per year</p>
+      </div>
+      <div class="quiz-box fut-quiz">
+        <h4>Try it: exponents</h4>
+        <p>If you <em>stopped</em> adding money and just let your ${money(P)} grow at ${rate.toFixed(2)}% for ${n} years, how much would it be? Use P × (1 + r)<sup>n</sup> = ${money(P)} × (1 + ${r.toFixed(4)})<sup>${n}</sup>. Round to the nearest cent.</p>
+        <span class="ans-wrap"><span class="unit">$</span><input id="futAns" class="ans" inputmode="decimal" value="${esc((S.fut && S.fut.ans) || "")}" aria-label="Answer"></span>
+        <button id="futCheck" class="btn primary small-btn" type="button">Check</button>
+        <p id="futMsg" class="msg" hidden></p>
+      </div>
+      <p class="muted small">This is only an estimate. Real returns go up and down every year, and prices rise over time (inflation), so money in the future buys less than it does today.</p>`;
+    $("futureWrap").dataset.answer = String(round2(growthOnly));
+    linkTerms($("futureWrap"));
+  }
+  function saveFut(patch) { S.fut = Object.assign({ age: 27, contrib: S.budget, mode: "longrun", custom: 7 }, S.fut || {}, patch); save(); }
+  $("futureWrap").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "futAge") saveFut({ age: t.value });
+    else if (t.id === "futContrib") saveFut({ contrib: t.value });
+    else if (t.id === "futCustom") saveFut({ custom: t.value, mode: "custom" });
+    else if (t.name === "futMode") saveFut({ mode: t.value });
+    else if (t.id === "futAns") { saveFut({ ans: t.value }); return; }
+    else return;
+    if (t.id === "futCustom") document.querySelector('input[name="futMode"][value="custom"]').checked = true;
+    renderFutureOut();
+  });
+  $("futureWrap").addEventListener("click", (e) => {
+    if (e.target.id !== "futCheck") return;
+    const ans = Number($("futureWrap").dataset.answer);
+    const raw = $("futAns").value;
+    const res = gradeRaw(raw, ans, 0.015);
+    const m = $("futMsg");
+    $("futAns").classList.toggle("right", res.ok);
+    $("futAns").classList.toggle("wrong", !res.ok);
+    if (res.ok) flash(m, `✓ Correct! Your money would grow to ${money(ans)} on its own — that's the power of exponents.`, "ok");
+    else if (res.blank) flash(m, "Type your answer first.", "error");
+    else if (res.round) flash(m, "Round to 2 decimal places (the nearest cent).", "error");
+    else {
+      const v = parseNum(raw);
+      const P = futPlan, { rate } = futureSettings(), r = rate / 100;
+      const n = 65 - Math.max(18, Math.min(64, Math.round(Number((S.fut || {}).age) || 27)));
+      let why = "Check your steps: first add 1 + r, then raise it to the power n, then multiply by P.";
+      if (Math.abs(v - round2(P * (1 + r * n))) < 0.02) why = `You multiplied r by n (simple interest). Compound growth uses an exponent: (1 + r)<sup>${n}</sup>.`;
+      else if (Math.abs(v - round2(P * Math.pow(r, n))) < 0.02 || Math.abs(v - round2(P * Math.pow(rate, n))) < 1) why = "Don't forget the 1: it's (1 + r), not just r.";
+      else if (Math.abs(v - round2(P * Math.pow(1 + rate, n))) / Math.max(1, v) < 0.01) why = `Change the percent to a decimal first: ${rate.toFixed(2)}% = ${r.toFixed(4)}.`;
+      else if (Math.abs(v - round2(P * (1 + r) * n)) < 0.02) why = `You multiplied by n. The n is an exponent: (1 + r)<sup>${n}</sup>, not (1 + r) × ${n}.`;
+      m.innerHTML = `✗ Not quite. ${why}`; m.className = "msg error"; m.hidden = false;
+    }
+  });
 
   // ---------- compare-your-plan practice ----------
   function renderCmpQuiz(cmp) {

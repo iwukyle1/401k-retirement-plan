@@ -291,3 +291,34 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .term-pop p { margin: 4px 0 6px; }
 @media (max-width: 640px) { .vocab-btn { position: static; transform: none; margin-top: 10px; } }
 @media print { .term { border-bottom: none; } }
+
+/* what if you kept going */
+.future { margin-top: 22px; padding: 16px 18px; border-radius: 12px; border: 2px solid var(--gold); background: #fffbf0; }
+.future h3 { margin: 0 0 6px; }
+.fut-inputs { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; margin: 10px 0; }
+.fut-inputs > label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.fut-inputs input[type=number] { font: inherit; width: 110px; padding: 6px 8px; border: 2px solid var(--line); border-radius: 7px; }
+.fut-inputs fieldset { border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px 8px; margin: 0; }
+.fut-inputs legend { font-weight: 600; padding: 0 4px; }
+.fut-inputs .radio { display: block; font-weight: 400; margin: 3px 0; cursor: pointer; }
+.fut-inputs .fut-custom { width: 70px !important; padding: 3px 6px !important; margin-left: 4px; }
+.fut-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 10px 0; }
+.fut-result .tile p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+.fut-result .mine .amt { font-size: 2rem; }
+.fut-chart { width: 100%; height: auto; max-width: 680px; font-size: 11px; fill: var(--muted); }
+.fut-chart .grid { stroke: #e6e1d2; }
+.fut-chart .area { fill: rgba(31, 122, 77, .15); }
+.fut-chart .bal { fill: none; stroke: var(--accent); stroke-width: 3; }
+.fut-chart .put { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 6 4; }
+.legend { font-size: .85rem; color: var(--muted); margin: 2px 0 10px; }
+.key { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin: 0 4px 0 10px; }
+.key.bal { border-top: 3px solid var(--accent); }
+.key.put { border-top: 2px dashed var(--brand); }
+.formula { background: #fff; border: 1px dashed #d9c48a; border-radius: 9px; padding: 8px 14px; }
+.formula p { margin: 4px 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.formula .frac span:first-child { border-bottom-color: var(--ink); }
+.fut-quiz { margin-top: 12px; }
+.fut-quiz h4 { margin: 0 0 4px; }
+.fut-quiz .ans { width: 150px; }
+.fut-quiz .msg { margin: 8px 0 0; }
+@media print { .future { break-inside: avoid; } .fut-chart .area, .key { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
