@@ -3,5 +3,9 @@
   "min_stocks": 8,
   "max_stocks": 15,
   "years_back": 5,
-  "fixed_start_date": null
+  "fixed_start_date": null,
+  "start_cap_overrides_billions": {
+    "AMC": 15.4
+  },
+  "_note": "start_cap_overrides_billions: company value (in $ billions) on the start date, for companies where Yahoo has no share-count history and today's share count would be misleading."
 }

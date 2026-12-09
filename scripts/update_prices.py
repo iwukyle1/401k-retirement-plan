@@ -249,6 +249,9 @@ def main():
                 b = m["shares0"] * s["p0"] / s["f"]  # split-adjusted share count
                 c0 = min((a, b), key=lambda v: abs(math.log(v / estimate)))
             entry["c0"] = round(c0 / 1e9, 2)
+        override = CONFIG.get("start_cap_overrides_billions", {}).get(t)
+        if override:
+            entry["c0"] = override
         stocks[t] = entry
     spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
     if not spy or len(stocks) < 50:

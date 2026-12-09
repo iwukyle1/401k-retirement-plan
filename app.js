@@ -275,8 +275,16 @@
     const v = parseNum(ans[kind]);
     if (isNaN(v)) return { ok: false, blank: !String(ans[kind] || "").trim() };
     const c = correctAnswers(r)[kind];
-    const tol = kind === "g" ? 0.011 : 0.006;
+    const tol = kind === "g" ? 0.004 : 0.006;
     if (Math.abs(v - c) <= tol) return { ok: true };
+    // right answer, but rounded to the tenth or a whole number instead of the hundredth?
+    const typed = String(ans[kind]).replace(/[^0-9.]/g, "");
+    const decimals = typed.includes(".") ? typed.split(".")[1].length : 0;
+    if (decimals < 2) {
+      const f = Math.pow(10, decimals);
+      const rounded = Math.round(c * f) / f;
+      if (Math.abs(Math.abs(v) - Math.abs(rounded)) < 1e-9) return { ok: false, round: true };
+    }
     if (Math.abs(-v - c) <= tol && c !== 0) return { ok: false, sign: true };
     return { ok: false };
   }
@@ -321,7 +329,7 @@
       const res = S.checked ? grade(r, kind) : null;
       const cls = res ? (res.ok ? "right" : "wrong") : "";
       const hint = res && !res.ok
-        ? (res.blank ? "Fill this in" : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "ROI: gain ÷ cost × 100, nearest hundredth")
+        ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "ROI: gain ÷ cost × 100, nearest hundredth")
         : "";
       return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(r.p.t)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(r.p.n)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${hint}</span>` : ""}</td>`;
     };
