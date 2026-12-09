@@ -2,1506 +2,2108 @@
 "AAL": {
 "sector": "Industrials",
 "shares": 662618420.7972271,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 649160000.0,
+"shares0_date": "2021-12-09"
 },
 "AAPL": {
 "sector": "Technology",
 "shares": 14532180872.984041,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 16406400000.0,
+"shares0_date": "2021-12-09"
 },
 "ABBV": {
 "sector": "Healthcare",
 "shares": 1767616261.7991817,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1767879936.0,
+"shares0_date": "2021-12-09"
 },
 "ABNB": {
 "sector": "Consumer Cyclical",
 "shares": 596742173.9879415,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 635388992.0,
+"shares0_date": "2021-12-09"
 },
 "ABT": {
 "sector": "Healthcare",
 "shares": 1731941577.338163,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1772819968.0,
+"shares0_date": "2021-12-09"
 },
 "ADBE": {
 "sector": "Technology",
 "shares": 389199996.2281258,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 475800000.0,
+"shares0_date": "2021-12-09"
 },
 "ADDYY": {
 "sector": "Consumer Cyclical",
 "shares": 338125749.8867436,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 390544000.0,
+"shares0_date": "2021-12-09"
 },
 "ADM": {
 "sector": "Consumer Defensive",
 "shares": 475919167.42306495,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 562166976.0,
+"shares0_date": "2021-12-09"
 },
 "AEO": {
 "sector": "Consumer Cyclical",
 "shares": 167672963.51824087,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 168842000.0,
+"shares0_date": "2021-12-09"
 },
 "AFRM": {
 "sector": "Financial Services",
 "shares": 339013934.06870466,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 275983008.0,
+"shares0_date": "2021-12-09"
 },
 "ALL": {
 "sector": "Financial Services",
 "shares": 247449521.29869154,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 295680992.0,
+"shares0_date": "2021-12-09"
 },
 "AMC": {
 "sector": "Communication Services",
 "shares": 892604615.1975684,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "AMD": {
 "sector": "Technology",
 "shares": 1655065565.7819364,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1627360000.0,
+"shares0_date": "2021-12-09"
 },
 "AMGN": {
 "sector": "Healthcare",
 "shares": 540911466.8440306,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 563265984.0,
+"shares0_date": "2021-12-09"
 },
 "AMZN": {
 "sector": "Consumer Cyclical",
 "shares": 10813137366.811857,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 508844000.0,
+"shares0_date": "2021-12-09"
 },
 "ANF": {
 "sector": "Consumer Cyclical",
 "shares": 41719919.242339835,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 57828200.0,
+"shares0_date": "2021-12-09"
 },
 "ASML": {
 "sector": "Technology",
 "shares": 385417700.53175086,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 413328992.0,
+"shares0_date": "2021-12-09"
 },
 "ASO": {
 "sector": "Consumer Cyclical",
 "shares": 61578892.440604754,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 88948200.0,
+"shares0_date": "2021-12-09"
 },
 "AVGO": {
 "sector": "Technology",
 "shares": 4773630142.597102,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 412244992.0,
+"shares0_date": "2021-12-09"
 },
 "AXP": {
 "sector": "Financial Services",
 "shares": 670551998.9673423,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 774556032.0,
+"shares0_date": "2021-12-09"
 },
 "AZN": {
 "sector": "Healthcare",
 "shares": 1550924625.8503401,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 3104934912.0,
+"shares0_date": "2021-12-09"
 },
 "BA": {
 "sector": "Industrials",
 "shares": 792449911.566618,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 587699008.0,
+"shares0_date": "2021-12-09"
 },
 "BABA": {
 "sector": "Consumer Cyclical",
 "shares": 2489520064.4048305,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2742050048.0,
+"shares0_date": "2021-12-09"
 },
 "BAC": {
 "sector": "Financial Services",
 "shares": 6900209258.272454,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 8219144960.0,
+"shares0_date": "2021-12-09"
 },
 "BB": {
 "sector": "Technology",
 "shares": 587032264.7482015,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 570150976.0,
+"shares0_date": "2021-12-09"
 },
 "BBW": {
 "sector": "Consumer Cyclical",
 "shares": 12319335.250371838,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 16327800.0,
+"shares0_date": "2021-12-09"
 },
 "BBWI": {
 "sector": "Consumer Cyclical",
 "shares": 197824752.94117647,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 244099008.0,
+"shares0_date": "2021-12-09"
 },
 "BBY": {
 "sector": "Consumer Cyclical",
 "shares": 208672340.28501227,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 245964000.0,
+"shares0_date": "2021-12-09"
 },
 "BJRI": {
 "sector": "Consumer Cyclical",
 "shares": 21899859.706158176,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 23412200.0,
+"shares0_date": "2021-12-09"
 },
 "BKE": {
 "sector": "Consumer Cyclical",
 "shares": 51512343.164587915,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 49907500.0,
+"shares0_date": "2021-12-09"
 },
 "BKNG": {
 "sector": "Consumer Cyclical",
 "shares": 743701289.347079,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 41063500.0,
+"shares0_date": "2021-12-09"
 },
 "BLK": {
 "sector": "Financial Services",
 "shares": 154423414.79367095,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 152119000.0,
+"shares0_date": "2021-12-09"
 },
 "BMBL": {
 "sector": "Communication Services",
 "shares": 154858009.98336107,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "BMY": {
 "sector": "Healthcare",
 "shares": 2044085971.1340206,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2219640064.0,
+"shares0_date": "2021-12-09"
 },
 "BOOT": {
 "sector": "Consumer Cyclical",
 "shares": 29904482.01561172,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 29670100.0,
+"shares0_date": "2021-12-09"
 },
 "BP": {
 "sector": "Energy",
 "shares": 2575712410.2196326,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 3327320064.0,
+"shares0_date": "2021-12-09"
 },
 "BRK-B": {
 "sector": "Financial Services",
 "shares": 2124519185.2434313,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2239320064.0,
+"shares0_date": "2021-12-09"
 },
 "BROS": {
 "sector": "Consumer Cyclical",
 "shares": 137950640.73872894,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 49906500.0,
+"shares0_date": "2021-12-09"
 },
 "BUD": {
 "sector": "Consumer Defensive",
 "shares": 1969129117.6083102,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1759580032.0,
+"shares0_date": "2021-12-09"
 },
 "BURL": {
 "sector": "Consumer Cyclical",
 "shares": 62530779.79213737,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 66765100.0,
+"shares0_date": "2021-12-09"
 },
 "BYND": {
 "sector": "Consumer Defensive",
 "shares": 18755734.084507044,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 63455400.0,
+"shares0_date": "2021-12-09"
 },
 "C": {
 "sector": "Financial Services",
 "shares": 1655204439.8023994,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2013760000.0,
+"shares0_date": "2021-12-09"
 },
 "CAG": {
 "sector": "Consumer Defensive",
 "shares": 477411503.5839775,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 480016000.0,
+"shares0_date": "2021-12-09"
 },
 "CAKE": {
 "sector": "Consumer Cyclical",
 "shares": 49855411.33419049,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 52743100.0,
+"shares0_date": "2021-12-09"
 },
 "CAT": {
 "sector": "Industrials",
 "shares": 457594185.70110047,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 545131008.0,
+"shares0_date": "2021-12-09"
 },
 "CCL": {
 "sector": "Consumer Cyclical",
 "shares": 1344610199.5174077,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1165760000.0,
+"shares0_date": "2021-12-09"
 },
 "CDW": {
 "sector": "Technology",
 "shares": 124809314.52462399,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 135576000.0,
+"shares0_date": "2021-12-09"
 },
 "CELH": {
 "sector": "Consumer Defensive",
 "shares": 250556287.63532764,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 74900600.0,
+"shares0_date": "2021-12-09"
 },
 "CHD": {
 "sector": "Consumer Defensive",
 "shares": 236032045.37800232,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 245543008.0,
+"shares0_date": "2021-12-09"
 },
 "CHGG": {
 "sector": "Consumer Defensive",
 "shares": 111169558.94145949,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 138206496.0,
+"shares0_date": "2021-12-09"
 },
 "CHTR": {
 "sector": "Communication Services",
 "shares": 179051546.11805597,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 183822000.0,
+"shares0_date": "2021-12-09"
 },
 "CHWY": {
 "sector": "Consumer Cyclical",
 "shares": 401927268.06028193,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 417979008.0,
+"shares0_date": "2021-12-09"
 },
 "CI": {
 "sector": "Healthcare",
 "shares": 263502567.89237666,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 322948000.0,
+"shares0_date": "2021-12-09"
 },
 "CL": {
 "sector": "Consumer Defensive",
 "shares": 794920499.9495205,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 843181024.0,
+"shares0_date": "2021-12-09"
 },
 "CLX": {
 "sector": "Consumer Defensive",
 "shares": 121147390.91630656,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 123058000.0,
+"shares0_date": "2021-12-09"
 },
 "CMCSA": {
 "sector": "Communication Services",
 "shares": 3551006127.572318,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4580290048.0,
+"shares0_date": "2021-12-09"
 },
 "CME": {
 "sector": "Financial Services",
 "shares": 357933871.9241142,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 359398016.0,
+"shares0_date": "2021-12-09"
 },
 "CMG": {
 "sector": "Consumer Cyclical",
 "shares": 1264975034.5478375,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 28096200.0,
+"shares0_date": "2021-12-09"
 },
 "CNK": {
 "sector": "Communication Services",
 "shares": 115889921.65588616,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 119744000.0,
+"shares0_date": "2021-12-09"
 },
 "COCO": {
 "sector": "Consumer Defensive",
 "shares": 57063860.82115519,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 55514800.0,
+"shares0_date": "2021-12-09"
 },
 "COF": {
 "sector": "Financial Services",
 "shares": 601533161.2873929,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 425622016.0,
+"shares0_date": "2021-12-09"
 },
 "COIN": {
 "sector": "Financial Services",
 "shares": 264763414.20897943,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "COLM": {
 "sector": "Consumer Cyclical",
 "shares": 50368481.23041868,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 65217100.0,
+"shares0_date": "2021-12-09"
 },
 "COP": {
 "sector": "Energy",
 "shares": 1182335095.809872,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1318950016.0,
+"shares0_date": "2021-12-09"
 },
 "COST": {
 "sector": "Consumer Defensive",
 "shares": 443129335.59759086,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 443279008.0,
+"shares0_date": "2021-12-09"
 },
 "CPB": {
 "sector": "Consumer Defensive",
 "shares": 298956440.85927224,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 302108000.0,
+"shares0_date": "2021-12-09"
 },
 "CPNG": {
 "sector": "Consumer Cyclical",
 "shares": 1792297644.2396314,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1750349952.0,
+"shares0_date": "2021-12-09"
 },
 "CPRI": {
 "sector": "Consumer Cyclical",
 "shares": 103349707.05596106,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 152014000.0,
+"shares0_date": "2021-12-09"
 },
 "CRI": {
 "sector": "Consumer Cyclical",
 "shares": 36692500.49261084,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 42265800.0,
+"shares0_date": "2021-12-09"
 },
 "CRM": {
 "sector": "Technology",
 "shares": 795999995.113971,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 987500000.0,
+"shares0_date": "2021-12-09"
 },
 "CROX": {
 "sector": "Consumer Cyclical",
 "shares": 45725039.58306851,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 61206300.0,
+"shares0_date": "2021-12-09"
 },
 "CRSR": {
 "sector": "Technology",
 "shares": 109251952.46861926,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 95200000.0,
+"shares0_date": "2021-12-09"
 },
 "CRWD": {
 "sector": "Technology",
 "shares": 1030596593.4300042,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 228192992.0,
+"shares0_date": "2021-12-09"
 },
 "CSCO": {
 "sector": "Technology",
 "shares": 3942448272.660456,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4217629952.0,
+"shares0_date": "2021-12-09"
 },
 "CSX": {
 "sector": "Industrials",
 "shares": 1843398266.4040961,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2217979904.0,
+"shares0_date": "2021-12-09"
 },
 "CVNA": {
 "sector": "Consumer Cyclical",
 "shares": 1103261035.3548386,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 172583008.0,
+"shares0_date": "2021-12-09"
 },
 "CVS": {
 "sector": "Healthcare",
 "shares": 1279474172.1281958,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1320060032.0,
+"shares0_date": "2021-12-09"
 },
 "CVX": {
 "sector": "Energy",
 "shares": 1951253656.0696635,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1938814976.0,
+"shares0_date": "2021-12-09"
 },
 "DAL": {
 "sector": "Industrials",
 "shares": 657912420.5438067,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 639929984.0,
+"shares0_date": "2021-12-09"
 },
 "DASH": {
 "sector": "Consumer Cyclical",
 "shares": 435976319.55872214,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 343056992.0,
+"shares0_date": "2021-12-09"
 },
 "DE": {
 "sector": "Industrials",
 "shares": 269625404.96713597,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 308196992.0,
+"shares0_date": "2021-12-09"
 },
 "DECK": {
 "sector": "Consumer Cyclical",
 "shares": 133479988.38283828,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 27555450.0,
+"shares0_date": "2021-12-09"
 },
 "DELL": {
 "sector": "Technology",
 "shares": 635812741.5655428,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 763884992.0,
+"shares0_date": "2021-12-09"
 },
 "DG": {
 "sector": "Consumer Defensive",
 "shares": 218388811.82064223,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 231707008.0,
+"shares0_date": "2021-12-09"
 },
 "DIN": {
 "sector": "Consumer Cyclical",
 "shares": 12295050.607734805,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 17176000.0,
+"shares0_date": "2021-12-09"
 },
 "DIS": {
 "sector": "Communication Services",
 "shares": 1708029845.3445556,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1820630016.0,
+"shares0_date": "2021-12-09"
 },
 "DKS": {
 "sector": "Consumer Cyclical",
 "shares": 83272667.23211762,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 86855104.0,
+"shares0_date": "2021-12-09"
 },
 "DLTR": {
 "sector": "Consumer Defensive",
 "shares": 185919516.69112742,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 224956000.0,
+"shares0_date": "2021-12-09"
 },
 "DNUT": {
 "sector": "Consumer Defensive",
 "shares": 173500000.0,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 167251008.0,
+"shares0_date": "2021-12-09"
 },
 "DOCU": {
 "sector": "Technology",
 "shares": 185272137.71969354,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 197876992.0,
+"shares0_date": "2021-12-09"
 },
 "DPZ": {
 "sector": "Consumer Cyclical",
 "shares": 32896057.075225014,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 36542400.0,
+"shares0_date": "2021-12-09"
 },
 "DRI": {
 "sector": "Consumer Cyclical",
 "shares": 113143230.1836394,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 129981000.0,
+"shares0_date": "2021-12-09"
 },
 "DUK": {
 "sector": "Utilities",
 "shares": 779708253.1568073,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 769358016.0,
+"shares0_date": "2021-12-09"
 },
 "DUOL": {
 "sector": "Technology",
 "shares": 47178257.77241171,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 37472300.0,
+"shares0_date": "2021-12-09"
 },
 "EAT": {
 "sector": "Consumer Cyclical",
 "shares": 41542701.686521836,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 45714050.0,
+"shares0_date": "2021-12-09"
 },
 "EBAY": {
 "sector": "Consumer Cyclical",
 "shares": 439000001.0355987,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 628010976.0,
+"shares0_date": "2021-12-09"
 },
 "EL": {
 "sector": "Consumer Defensive",
 "shares": 362330460.14933145,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 359947008.0,
+"shares0_date": "2021-12-09"
 },
 "ELF": {
 "sector": "Consumer Defensive",
 "shares": 59147635.985709645,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 52120700.0,
+"shares0_date": "2021-12-09"
 },
 "ENPH": {
 "sector": "Technology",
 "shares": 132314280.19323672,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 134912000.0,
+"shares0_date": "2021-12-09"
 },
 "ETSY": {
 "sector": "Consumer Cyclical",
 "shares": 86205882.81424494,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 127033000.0,
+"shares0_date": "2021-12-09"
 },
 "EXC": {
 "sector": "Utilities",
 "shares": 1034896624.4762955,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 979818528.0,
+"shares0_date": "2021-12-09"
 },
 "EXPE": {
 "sector": "Consumer Cyclical",
 "shares": 118574302.89164284,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 151174000.0,
+"shares0_date": "2021-12-09"
 },
 "F": {
 "sector": "Consumer Cyclical",
 "shares": 3993217498.2188296,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4004250112.0,
+"shares0_date": "2021-12-09"
 },
 "FDX": {
 "sector": "Industrials",
 "shares": 234199359.4079652,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 265920504.0,
+"shares0_date": "2021-12-09"
 },
 "FIVE": {
 "sector": "Consumer Cyclical",
 "shares": 53360690.47961384,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 56025400.0,
+"shares0_date": "2021-12-09"
 },
 "FIZZ": {
 "sector": "Consumer Defensive",
 "shares": 93615306.88259108,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 93322200.0,
+"shares0_date": "2021-12-09"
 },
 "FNKO": {
 "sector": "Consumer Cyclical",
 "shares": 56350526.73267327,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 45996850.0,
+"shares0_date": "2021-12-09"
 },
 "FOXA": {
 "sector": "Communication Services",
 "shares": 567905757.9051105,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 552038976.0,
+"shares0_date": "2021-12-09"
 },
 "FSLR": {
 "sector": "Technology",
 "shares": 107481148.15223387,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 106334000.0,
+"shares0_date": "2021-12-09"
 },
 "FUN": {
 "sector": "Consumer Cyclical",
 "shares": 102309826.16651419,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 56865400.0,
+"shares0_date": "2021-12-09"
 },
 "FVRR": {
 "sector": "Communication Services",
 "shares": 37041324.73118279,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 36797000.0,
+"shares0_date": "2021-12-09"
 },
 "GAP": {
 "sector": "Consumer Cyclical",
 "shares": 352168246.5161924,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "GD": {
 "sector": "Industrials",
 "shares": 270223703.11728966,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 279223008.0,
+"shares0_date": "2021-12-09"
 },
 "GE": {
 "sector": "Industrials",
 "shares": 1033351915.341639,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1099320064.0,
+"shares0_date": "2021-12-09"
 },
 "GILD": {
 "sector": "Healthcare",
 "shares": 1240338545.53925,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1255000064.0,
+"shares0_date": "2021-12-09"
 },
 "GIS": {
 "sector": "Consumer Defensive",
 "shares": 534687170.6601467,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 605692032.0,
+"shares0_date": "2021-12-09"
 },
 "GM": {
 "sector": "Consumer Cyclical",
 "shares": 843549450.2448932,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1453020032.0,
+"shares0_date": "2021-12-09"
 },
 "GME": {
 "sector": "Consumer Cyclical",
 "shares": 504500983.23494685,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 76491504.0,
+"shares0_date": "2021-12-09"
 },
 "GOOGL": {
 "sector": "Communication Services",
 "shares": 12293999002.607626,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 665040000.0,
+"shares0_date": "2021-12-09"
 },
 "GPRO": {
 "sector": "Technology",
 "shares": 220837667.5922253,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 155491504.0,
+"shares0_date": "2021-12-09"
 },
 "GRMN": {
 "sector": "Technology",
 "shares": 192695289.0437206,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 192787008.0,
+"shares0_date": "2021-12-09"
 },
 "GS": {
 "sector": "Financial Services",
 "shares": 288434586.2198132,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 336232000.0,
+"shares0_date": "2021-12-09"
 },
 "GWW": {
 "sector": "Industrials",
 "shares": 46814148.777715385,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 51107900.0,
+"shares0_date": "2021-12-09"
 },
 "H": {
 "sector": "Consumer Cyclical",
 "shares": 93390088.51150896,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 109909000.0,
+"shares0_date": "2021-12-09"
 },
 "HAS": {
 "sector": "Consumer Cyclical",
 "shares": 139862595.6952511,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 138960000.0,
+"shares0_date": "2021-12-09"
 },
 "HD": {
 "sector": "Consumer Cyclical",
 "shares": 997852230.680481,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1055360000.0,
+"shares0_date": "2021-12-09"
 },
 "HIMS": {
 "sector": "Healthcare",
 "shares": 234412404.49438202,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 203912992.0,
+"shares0_date": "2021-12-09"
 },
 "HLT": {
 "sector": "Consumer Cyclical",
 "shares": 222504358.41774175,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 279139008.0,
+"shares0_date": "2021-12-09"
 },
 "HMC": {
 "sector": "Consumer Cyclical",
 "shares": 1297672371.6700668,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1728979968.0,
+"shares0_date": "2021-12-09"
 },
 "HOG": {
 "sector": "Consumer Cyclical",
 "shares": 100992357.13379836,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 153876992.0,
+"shares0_date": "2021-12-09"
 },
 "HON": {
 "sector": "Industrials",
 "shares": 317358539.6288304,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 688422976.0,
+"shares0_date": "2021-12-09"
 },
 "HOOD": {
 "sector": "Financial Services",
 "shares": 900491253.9636784,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "HPQ": {
 "sector": "Technology",
 "shares": 885813580.2500801,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1152519936.0,
+"shares0_date": "2021-12-09"
 },
 "HRL": {
 "sector": "Consumer Defensive",
 "shares": 550380100.6185567,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 544998016.0,
+"shares0_date": "2021-12-09"
 },
 "HSY": {
 "sector": "Consumer Defensive",
 "shares": 200980384.0488124,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 205242000.0,
+"shares0_date": "2021-12-09"
 },
 "HUM": {
 "sector": "Healthcare",
 "shares": 120103241.78126113,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 128534000.0,
+"shares0_date": "2021-12-09"
 },
 "IBM": {
 "sector": "Technology",
 "shares": 945120820.9371396,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 816409984.0,
+"shares0_date": "2021-12-09"
 },
 "IMAX": {
 "sector": "Communication Services",
 "shares": 55202898.16251531,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 59395900.0,
+"shares0_date": "2021-12-09"
 },
 "INTC": {
 "sector": "Technology",
 "shares": 5314999792.737127,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4072000000.0,
+"shares0_date": "2021-12-09"
 },
 "INTU": {
 "sector": "Technology",
 "shares": 263469367.18021202,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 282989504.0,
+"shares0_date": "2021-12-09"
 },
 "ISRG": {
 "sector": "Healthcare",
 "shares": 346643733.72403526,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 357744000.0,
+"shares0_date": "2021-12-09"
 },
 "ITW": {
 "sector": "Industrials",
 "shares": 284199984.7619048,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 314968000.0,
+"shares0_date": "2021-12-09"
 },
 "JACK": {
 "sector": "Consumer Cyclical",
 "shares": 19179329.799196787,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 21388050.0,
+"shares0_date": "2021-12-09"
 },
 "JAKK": {
 "sector": "Consumer Cyclical",
 "shares": 11519192.007266121,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 9876200.0,
+"shares0_date": "2021-12-09"
 },
 "JD": {
 "sector": "Consumer Cyclical",
 "shares": 1350499932.0581484,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1576974976.0,
+"shares0_date": "2021-12-09"
 },
 "JNJ": {
 "sector": "Healthcare",
 "shares": 2407310222.2222223,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2632600064.0,
+"shares0_date": "2021-12-09"
 },
 "JPM": {
 "sector": "Financial Services",
 "shares": 2655609683.20226,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2955269888.0,
+"shares0_date": "2021-12-09"
 },
 "KDP": {
 "sector": "Consumer Defensive",
 "shares": 1427615032.32148,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1417959936.0,
+"shares0_date": "2021-12-09"
 },
 "KHC": {
 "sector": "Consumer Defensive",
 "shares": 1183829023.5201263,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1225075008.0,
+"shares0_date": "2021-12-09"
 },
 "KMB": {
 "sector": "Consumer Defensive",
 "shares": 613675317.2534887,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 336928000.0,
+"shares0_date": "2021-12-09"
 },
 "KO": {
 "sector": "Consumer Defensive",
 "shares": 4301902564.698609,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4319660032.0,
+"shares0_date": "2021-12-09"
 },
 "KR": {
 "sector": "Consumer Defensive",
 "shares": 583000043.964897,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 743638016.0,
+"shares0_date": "2021-12-09"
 },
 "KSS": {
 "sector": "Consumer Cyclical",
 "shares": 110965048.12834226,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 139158000.0,
+"shares0_date": "2021-12-09"
 },
 "KTB": {
 "sector": "Consumer Cyclical",
 "shares": 54611992.396400966,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 57317500.0,
+"shares0_date": "2021-12-09"
 },
 "LCID": {
 "sector": "Consumer Cyclical",
 "shares": 396252827.5862069,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1650009984.0,
+"shares0_date": "2021-12-09"
 },
 "LE": {
 "sector": "Consumer Cyclical",
 "shares": 29331448.447204966,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 32983400.0,
+"shares0_date": "2021-12-09"
 },
 "LEVI": {
 "sector": "Consumer Cyclical",
 "shares": 383469720.62391686,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 398518016.0,
+"shares0_date": "2021-12-09"
 },
 "LLY": {
 "sector": "Healthcare",
 "shares": 890745008.3112142,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 956592000.0,
+"shares0_date": "2021-12-09"
 },
 "LMND": {
 "sector": "Financial Services",
 "shares": 77921215.61435682,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 61661000.0,
+"shares0_date": "2021-12-09"
 },
 "LMT": {
 "sector": "Industrials",
 "shares": 231004643.3925619,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 276350992.0,
+"shares0_date": "2021-12-09"
 },
 "LOCO": {
 "sector": "Consumer Cyclical",
 "shares": 30218346.16922052,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 36743900.0,
+"shares0_date": "2021-12-09"
 },
 "LOGI": {
 "sector": "Technology",
 "shares": 141818548.0071386,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 168700000.0,
+"shares0_date": "2021-12-09"
 },
 "LOW": {
 "sector": "Consumer Cyclical",
 "shares": 561047946.3795798,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 692433024.0,
+"shares0_date": "2021-12-09"
 },
 "LULU": {
 "sector": "Consumer Cyclical",
 "shares": 115825990.84477736,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 130021000.0,
+"shares0_date": "2021-12-09"
 },
 "LUV": {
 "sector": "Industrials",
 "shares": 489602373.7021084,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 592342016.0,
+"shares0_date": "2021-12-09"
 },
 "LYFT": {
 "sector": "Technology",
 "shares": 377896235.69110966,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 340726016.0,
+"shares0_date": "2021-12-09"
 },
 "LYV": {
 "sector": "Communication Services",
 "shares": 235696552.8255784,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 224660000.0,
+"shares0_date": "2021-12-09"
 },
 "M": {
 "sector": "Consumer Cyclical",
 "shares": 259143695.74577138,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 309704992.0,
+"shares0_date": "2021-12-09"
 },
 "MA": {
 "sector": "Financial Services",
 "shares": 871176143.7196463,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 983889984.0,
+"shares0_date": "2021-12-09"
 },
 "MAR": {
 "sector": "Consumer Cyclical",
 "shares": 257504407.17443126,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 326311008.0,
+"shares0_date": "2021-12-09"
 },
 "MAT": {
 "sector": "Consumer Cyclical",
 "shares": 285499998.91745603,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 352240992.0,
+"shares0_date": "2021-12-09"
 },
 "MBUU": {
 "sector": "Consumer Cyclical",
 "shares": 19653311.077993046,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 20900500.0,
+"shares0_date": "2021-12-09"
 },
 "MCD": {
 "sector": "Consumer Cyclical",
 "shares": 705784788.452444,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 747244992.0,
+"shares0_date": "2021-12-09"
 },
 "MDLZ": {
 "sector": "Consumer Defensive",
 "shares": 1265838329.085211,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1397820032.0,
+"shares0_date": "2021-12-09"
 },
 "MDT": {
 "sector": "Healthcare",
 "shares": 1226395381.3447173,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1345459968.0,
+"shares0_date": "2021-12-09"
 },
 "MELI": {
 "sector": "Consumer Cyclical",
 "shares": 50696801.195297234,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 50365300.0,
+"shares0_date": "2021-12-09"
 },
 "MET": {
 "sector": "Financial Services",
 "shares": 628442088.5496184,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 841160000.0,
+"shares0_date": "2021-12-09"
 },
 "META": {
 "sector": "Communication Services",
 "shares": 2556241094.4385576,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "MMM": {
 "sector": "Industrials",
 "shares": 516729576.2703013,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 576252992.0,
+"shares0_date": "2021-12-09"
 },
 "MNST": {
 "sector": "Consumer Defensive",
 "shares": 1957511888.1348214,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 529230496.0,
+"shares0_date": "2021-12-09"
 },
 "MRK": {
 "sector": "Healthcare",
 "shares": 2465245866.666667,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2529859968.0,
+"shares0_date": "2021-12-09"
 },
 "MRNA": {
 "sector": "Healthcare",
 "shares": 404620937.6344086,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 405449984.0,
+"shares0_date": "2021-12-09"
 },
 "MS": {
 "sector": "Financial Services",
 "shares": 1563043809.6142433,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1793479936.0,
+"shares0_date": "2021-12-09"
 },
 "MSFT": {
 "sector": "Technology",
 "shares": 7426194634.188894,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 7511435008.0,
+"shares0_date": "2021-12-09"
 },
 "MSI": {
 "sector": "Technology",
 "shares": 165333948.50812352,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 169110992.0,
+"shares0_date": "2021-12-09"
 },
 "MTCH": {
 "sector": "Communication Services",
 "shares": 227529483.59540015,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 285148000.0,
+"shares0_date": "2021-12-09"
 },
 "MTN": {
 "sector": "Consumer Cyclical",
 "shares": 35717552.2778464,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 40482800.0,
+"shares0_date": "2021-12-09"
 },
 "MU": {
 "sector": "Technology",
 "shares": 1134934348.3785613,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1123929984.0,
+"shares0_date": "2021-12-09"
 },
 "NCLH": {
 "sector": "Consumer Cyclical",
 "shares": 459275453.00275487,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 417086016.0,
+"shares0_date": "2021-12-09"
 },
 "NDLS": {
 "sector": "Consumer Cyclical",
 "shares": 5983722.239031769,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 45705000.0,
+"shares0_date": "2021-12-09"
 },
 "NEE": {
 "sector": "Utilities",
 "shares": 2097306073.6854432,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1962739968.0,
+"shares0_date": "2021-12-09"
 },
 "NET": {
 "sector": "Technology",
 "shares": 358392265.5319149,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 323612000.0,
+"shares0_date": "2021-12-09"
 },
 "NFLX": {
 "sector": "Communication Services",
 "shares": 4106325832.7615204,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 443963008.0,
+"shares0_date": "2021-12-09"
 },
 "NIO": {
 "sector": "Consumer Cyclical",
 "shares": 2505667089.655173,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1682960000.0,
+"shares0_date": "2021-12-09"
 },
 "NKE": {
 "sector": "Consumer Cyclical",
 "shares": 1485308842.8155904,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1581299968.0,
+"shares0_date": "2021-12-09"
 },
 "NOC": {
 "sector": "Industrials",
 "shares": 142064483.4155267,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 157362000.0,
+"shares0_date": "2021-12-09"
 },
 "NOW": {
 "sector": "Technology",
 "shares": 1037916988.2789834,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 200000000.0,
+"shares0_date": "2021-12-09"
 },
 "NTDOY": {
 "sector": "Communication Services",
 "shares": 4611675397.697621,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 943128000.0,
+"shares0_date": "2021-12-09"
 },
 "NTRS": {
 "sector": "Financial Services",
 "shares": 181117814.61570272,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 207921000.0,
+"shares0_date": "2021-12-09"
 },
 "NVDA": {
 "sector": "Technology",
 "shares": 24146999103.280453,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "NVO": {
 "sector": "Healthcare",
 "shares": 4404041720.962199,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2291500032.0,
+"shares0_date": "2021-12-09"
 },
 "O": {
 "sector": "Real Estate",
 "shares": 953678813.0948364,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 567518976.0,
+"shares0_date": "2021-12-09"
 },
 "OLLI": {
 "sector": "Consumer Defensive",
 "shares": 59402403.187250994,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 63125100.0,
+"shares0_date": "2021-12-09"
 },
 "ORCL": {
 "sector": "Technology",
 "shares": 3117707954.393908,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2733690112.0,
+"shares0_date": "2021-12-09"
 },
 "OXY": {
 "sector": "Energy",
 "shares": 999894716.3542814,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 934064000.0,
+"shares0_date": "2021-12-09"
 },
 "PANW": {
 "sector": "Technology",
 "shares": 820999941.2111821,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 98484400.0,
+"shares0_date": "2021-12-09"
 },
 "PEP": {
 "sector": "Consumer Defensive",
 "shares": 1362741171.8161926,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1383440000.0,
+"shares0_date": "2021-12-09"
 },
 "PFE": {
 "sector": "Healthcare",
 "shares": 5699853882.631395,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 5619939840.0,
+"shares0_date": "2021-12-09"
 },
 "PG": {
 "sector": "Consumer Defensive",
 "shares": 2317783081.635419,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2419950080.0,
+"shares0_date": "2021-12-09"
 },
 "PGR": {
 "sector": "Financial Services",
 "shares": 577700002.7291964,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 584889472.0,
+"shares0_date": "2021-12-09"
 },
 "PINS": {
 "sector": "Communication Services",
 "shares": 573507860.9212481,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 652195968.0,
+"shares0_date": "2021-12-09"
 },
 "PLAY": {
 "sector": "Consumer Cyclical",
 "shares": 34830644.67353952,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 48422800.0,
+"shares0_date": "2021-12-09"
 },
 "PLNT": {
 "sector": "Consumer Cyclical",
 "shares": 74568615.25687598,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 86008100.0,
+"shares0_date": "2021-12-09"
 },
 "PLTR": {
 "sector": "Technology",
 "shares": 2409497563.90847,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2004819968.0,
+"shares0_date": "2021-12-09"
 },
 "PRPL": {
 "sector": "Consumer Cyclical",
 "shares": 4370430.601092896,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 66819700.0,
+"shares0_date": "2021-12-09"
 },
 "PTLO": {
 "sector": "Consumer Cyclical",
 "shares": 72766842.06773618,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 35807200.0,
+"shares0_date": "2021-12-09"
 },
 "PTON": {
 "sector": "Consumer Cyclical",
 "shares": 445850436.2976407,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 311948000.0,
+"shares0_date": "2021-12-09"
 },
 "PVH": {
 "sector": "Consumer Cyclical",
 "shares": 43700027.626745045,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 71051504.0,
+"shares0_date": "2021-12-09"
 },
 "PYPL": {
 "sector": "Financial Services",
 "shares": 830658328.6990019,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1174980032.0,
+"shares0_date": "2021-12-09"
 },
 "PZZA": {
 "sector": "Consumer Cyclical",
 "shares": 32943342.857142854,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 36563800.0,
+"shares0_date": "2021-12-09"
 },
 "QCOM": {
 "sector": "Technology",
 "shares": 1069999935.877473,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1127500032.0,
+"shares0_date": "2021-12-09"
 },
 "QSR": {
 "sector": "Consumer Cyclical",
 "shares": 457703667.5822099,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 315342016.0,
+"shares0_date": "2021-12-09"
 },
 "RACE": {
 "sector": "Consumer Cyclical",
 "shares": 175110275.04204753,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 246380000.0,
+"shares0_date": "2021-12-09"
 },
 "RBLX": {
 "sector": "Communication Services",
 "shares": 715713359.8714013,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 578835968.0,
+"shares0_date": "2021-12-09"
 },
 "RCL": {
 "sector": "Consumer Cyclical",
 "shares": 267470935.66145265,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 254820000.0,
+"shares0_date": "2021-12-09"
 },
 "RIVN": {
 "sector": "Consumer Cyclical",
 "shares": 1459886529.7297297,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 931440000.0,
+"shares0_date": "2021-12-09"
 },
 "RL": {
 "sector": "Consumer Cyclical",
 "shares": 59101711.26584539,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 73320200.0,
+"shares0_date": "2021-12-09"
 },
 "ROST": {
 "sector": "Consumer Cyclical",
 "shares": 320781079.44726974,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 354327504.0,
+"shares0_date": "2021-12-09"
 },
 "RTX": {
 "sector": "Industrials",
 "shares": 1349440448.273491,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1496780032.0,
+"shares0_date": "2021-12-09"
 },
 "RVLV": {
 "sector": "Consumer Cyclical",
 "shares": 71095647.40292487,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 72899800.0,
+"shares0_date": "2021-12-09"
 },
 "SAM": {
 "sector": "Consumer Defensive",
 "shares": 10150058.100764485,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 12281600.0,
+"shares0_date": "2021-12-09"
 },
 "SBUX": {
 "sector": "Consumer Cyclical",
 "shares": 1140099997.4205437,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1174150016.0,
+"shares0_date": "2021-12-09"
 },
 "SCHW": {
 "sector": "Financial Services",
 "shares": 1726007685.504938,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1890599936.0,
+"shares0_date": "2021-12-09"
 },
 "SFIX": {
 "sector": "Consumer Cyclical",
 "shares": 126456322.80701755,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 108789000.0,
+"shares0_date": "2021-12-09"
 },
 "SFM": {
 "sector": "Consumer Defensive",
 "shares": 92232625.81527045,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 114191000.0,
+"shares0_date": "2021-12-09"
 },
 "SG": {
 "sector": "Consumer Cyclical",
 "shares": 119211538.96296297,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 110281000.0,
+"shares0_date": "2021-12-09"
 },
 "SHAK": {
 "sector": "Consumer Cyclical",
 "shares": 42846941.00719424,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 42057500.0,
+"shares0_date": "2021-12-09"
 },
 "SHEL": {
 "sector": "Energy",
 "shares": 2810976802.572347,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 3823960064.0,
+"shares0_date": "2021-12-09"
 },
 "SHOO": {
 "sector": "Consumer Cyclical",
 "shares": 73211742.31578948,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 81393000.0,
+"shares0_date": "2021-12-09"
 },
 "SHOP": {
 "sector": "Technology",
 "shares": 1286522075.5982764,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 125432000.0,
+"shares0_date": "2021-12-09"
 },
 "SJM": {
 "sector": "Consumer Defensive",
 "shares": 106951353.19148935,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 108363000.0,
+"shares0_date": "2021-12-09"
 },
 "SMCI": {
 "sector": "Technology",
 "shares": 659227410.5640107,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 51563300.0,
+"shares0_date": "2021-12-09"
 },
 "SNAP": {
 "sector": "Communication Services",
 "shares": 1726576813.559322,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1609799936.0,
+"shares0_date": "2021-12-09"
 },
 "SNOW": {
 "sector": "Technology",
 "shares": 356199986.0533727,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 310450000.0,
+"shares0_date": "2021-12-09"
 },
 "SO": {
 "sector": "Utilities",
 "shares": 1164260946.8890986,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1060230016.0,
+"shares0_date": "2021-12-09"
 },
 "SOFI": {
 "sector": "Financial Services",
 "shares": 1297840381.6513762,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "SONO": {
 "sector": "Technology",
 "shares": 117640503.22580646,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 127609000.0,
+"shares0_date": "2021-12-09"
 },
 "SONY": {
 "sector": "Technology",
 "shares": 5815088985.945947,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1247030016.0,
+"shares0_date": "2021-12-09"
 },
 "SPG": {
 "sector": "Real Estate",
 "shares": 378534162.8398268,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 328619504.0,
+"shares0_date": "2021-12-09"
 },
 "SPOT": {
 "sector": "Communication Services",
 "shares": 205525446.06911916,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 192152000.0,
+"shares0_date": "2021-12-09"
 },
 "STLA": {
 "sector": "Consumer Cyclical",
 "shares": 2904596543.2098765,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 3132649984.0,
+"shares0_date": "2021-12-09"
 },
 "STZ": {
 "sector": "Consumer Defensive",
 "shares": 169224227.75761724,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 188088992.0,
+"shares0_date": "2021-12-09"
 },
 "T": {
 "sector": "Communication Services",
 "shares": 6736473068.763652,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 7142889984.0,
+"shares0_date": "2021-12-09"
 },
 "TCEHY": {
 "sector": "Communication Services",
 "shares": 9004607320.252026,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 9662919680.0,
+"shares0_date": "2021-12-09"
 },
 "TDOC": {
 "sector": "Healthcare",
 "shares": 182293693.30024812,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 160327008.0,
+"shares0_date": "2021-12-09"
 },
 "TDUP": {
 "sector": "Consumer Cyclical",
 "shares": 133107213.79310346,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 97492096.0,
+"shares0_date": "2021-12-09"
 },
 "TGT": {
 "sector": "Consumer Defensive",
 "shares": 452742143.52832794,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 479124000.0,
+"shares0_date": "2021-12-09"
 },
 "TJX": {
 "sector": "Consumer Cyclical",
 "shares": 1094143079.769124,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1202540032.0,
+"shares0_date": "2021-12-09"
 },
 "TLYS": {
 "sector": "Consumer Cyclical",
 "shares": 30587514.39688716,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 30965600.0,
+"shares0_date": "2021-12-09"
 },
 "TM": {
 "sector": "Consumer Cyclical",
 "shares": 1173604864.8474817,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1386809984.0,
+"shares0_date": "2021-12-09"
 },
 "TMO": {
 "sector": "Healthcare",
 "shares": 370515895.1592803,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 394048000.0,
+"shares0_date": "2021-12-09"
 },
 "TMUS": {
 "sector": "Communication Services",
 "shares": 1059272569.977017,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1249249984.0,
+"shares0_date": "2021-12-09"
 },
 "TPR": {
 "sector": "Consumer Cyclical",
 "shares": 196516497.1567831,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 278320000.0,
+"shares0_date": "2021-12-09"
 },
 "TR": {
 "sector": "Consumer Defensive",
 "shares": 74728173.00848617,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 67521748.0,
+"shares0_date": "2021-12-09"
 },
 "TSLA": {
 "sector": "Consumer Cyclical",
 "shares": 3952758106.761722,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1027070016.0,
+"shares0_date": "2021-12-09"
 },
 "TSM": {
 "sector": "Technology",
 "shares": 5186473309.986969,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 5186039808.0,
+"shares0_date": "2021-12-09"
 },
 "TSN": {
 "sector": "Consumer Defensive",
 "shares": 344530176.0,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 363080992.0,
+"shares0_date": "2021-12-09"
 },
 "TTWO": {
 "sector": "Communication Services",
 "shares": 187213494.92497048,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 115987500.0,
+"shares0_date": "2021-12-09"
 },
 "TXN": {
 "sector": "Technology",
 "shares": 913770332.1866965,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 923536512.0,
+"shares0_date": "2021-12-09"
 },
 "TXRH": {
 "sector": "Consumer Cyclical",
 "shares": 65625373.0353583,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 69645000.0,
+"shares0_date": "2021-12-09"
 },
 "U": {
 "sector": "Technology",
 "shares": 443828731.7912445,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 289996992.0,
+"shares0_date": "2021-12-09"
 },
 "UAA": {
 "sector": "Consumer Cyclical",
 "shares": 429545564.6799117,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 438409488.0,
+"shares0_date": "2021-12-09"
 },
 "UAL": {
 "sector": "Industrials",
 "shares": 324894367.38571143,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 323807008.0,
+"shares0_date": "2021-12-09"
 },
 "UBER": {
 "sector": "Technology",
 "shares": 2041898155.0496953,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 1940120064.0,
+"shares0_date": "2021-12-09"
 },
 "ULTA": {
 "sector": "Consumer Cyclical",
 "shares": 41986161.02892337,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 54291650.0,
+"shares0_date": "2021-12-09"
 },
 "UNH": {
 "sector": "Healthcare",
 "shares": 896022554.167819,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 941851008.0,
+"shares0_date": "2021-12-09"
 },
 "UNP": {
 "sector": "Industrials",
 "shares": 594250410.6666666,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 640302016.0,
+"shares0_date": "2021-12-09"
 },
 "UPS": {
 "sector": "Industrials",
 "shares": 851469400.0523789,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 870390976.0,
+"shares0_date": "2021-12-09"
 },
 "UPWK": {
 "sector": "Communication Services",
 "shares": 125777136.26097867,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 128891000.0,
+"shares0_date": "2021-12-09"
 },
 "URBN": {
 "sector": "Consumer Cyclical",
 "shares": 85661048.59204754,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 96431000.0,
+"shares0_date": "2021-12-09"
 },
 "V": {
 "sector": "Financial Services",
 "shares": 1865800047.728987,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2176120064.0,
+"shares0_date": "2021-12-09"
 },
 "VFC": {
 "sector": "Consumer Cyclical",
 "shares": 393639054.8196015,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 392694016.0,
+"shares0_date": "2021-12-09"
 },
 "VRA": {
 "sector": "Consumer Cyclical",
 "shares": 28688666.10878661,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 34021300.0,
+"shares0_date": "2021-12-09"
 },
 "VZ": {
 "sector": "Communication Services",
 "shares": 4144598292.31083,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4197760000.0,
+"shares0_date": "2021-12-09"
 },
 "W": {
 "sector": "Consumer Cyclical",
 "shares": 136839938.0269634,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 104544000.0,
+"shares0_date": "2021-12-09"
 },
 "WEN": {
 "sector": "Consumer Cyclical",
 "shares": 191242896.55172417,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 221711000.0,
+"shares0_date": "2021-12-09"
 },
 "WFC": {
 "sector": "Financial Services",
 "shares": 3001850480.201511,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 3987229952.0,
+"shares0_date": "2021-12-09"
 },
 "WING": {
 "sector": "Consumer Cyclical",
 "shares": 27053131.875953227,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 29838400.0,
+"shares0_date": "2021-12-09"
 },
 "WM": {
 "sector": "Industrials",
 "shares": 397634916.9746243,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 420559008.0,
+"shares0_date": "2021-12-09"
 },
 "WMT": {
 "sector": "Consumer Defensive",
 "shares": 7918469826.933734,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 2788499968.0,
+"shares0_date": "2021-12-09"
 },
 "WRBY": {
 "sector": "Healthcare",
 "shares": 124314575.03173932,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 113183000.0,
+"shares0_date": "2021-12-09"
 },
 "WWW": {
 "sector": "Consumer Cyclical",
 "shares": 82086829.42603073,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 82369296.0,
+"shares0_date": "2021-12-09"
 },
 "XOM": {
 "sector": "Energy",
 "shares": 4079222558.485928,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 4239000064.0,
+"shares0_date": "2021-12-09"
 },
 "XYZ": {
 "sector": "Technology",
 "shares": 604521978.2117163,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": null,
+"shares0_date": "2021-12-09"
 },
 "YELP": {
 "sector": "Communication Services",
 "shares": 54492896.37570189,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 73565000.0,
+"shares0_date": "2021-12-09"
 },
 "YETI": {
 "sector": "Consumer Cyclical",
 "shares": 72731313.63265306,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 87641904.0,
+"shares0_date": "2021-12-09"
 },
 "YUM": {
 "sector": "Consumer Cyclical",
 "shares": 268258642.17396465,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 293566496.0,
+"shares0_date": "2021-12-09"
 },
 "Z": {
 "sector": "Communication Services",
 "shares": 225520658.6058804,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 253515008.0,
+"shares0_date": "2021-12-09"
 },
 "ZM": {
 "sector": "Technology",
 "shares": 289587392.60188085,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 297128000.0,
+"shares0_date": "2021-12-09"
 },
 "ZTS": {
 "sector": "Healthcare",
 "shares": 406316176.6134794,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 473944000.0,
+"shares0_date": "2021-12-09"
 },
 "ZUMZ": {
 "sector": "Consumer Cyclical",
 "shares": 15266405.828779599,
-"checked": "2026-12-09"
+"checked": "2026-12-09",
+"shares0": 22919000.0,
+"shares0_date": "2021-12-09"
 }
 }
