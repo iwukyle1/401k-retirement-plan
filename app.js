@@ -86,6 +86,7 @@
     return [...new Set(Object.values(D.stocks).map((s) => s.sec).filter(Boolean))].sort();
   }
   function renderIdeas() {
+    setTimeout(() => linkTerms($("ideas")), 0);
     document.querySelectorAll("#ideas .tab").forEach((b) => b.classList.toggle("active", b.dataset.mode === ideasMode));
     $("ideasBySize").hidden = ideasMode !== "size";
     $("ideasBySector").hidden = ideasMode !== "sector";
@@ -751,6 +752,142 @@
       </div>${msg}`;
   }
 
+
+  // ---------- vocabulary ----------
+  const VOCAB = [
+    ["401k", "A retirement savings account you get through your job. Money comes out of your paycheck before taxes, and many companies add extra money (a \"match\"). You usually can't take it out without a penalty until about age 59½.", ["401(k)"]],
+    ["Employer match", "Money your company adds to your 401k when you put money in. For example, a company might add 50¢ for every $1 you save. It's like free money.", ["company's contribution", "company contribution"]],
+    ["Retirement", "The time in life when you stop working, usually in your 60s. A 401k helps you save money to live on then.", []],
+    ["Invest", "To put money into something, like stocks, hoping it will grow over time.", ["investing", "investment", "invested"]],
+    ["Stock", "A small piece of ownership in a company. If the company does well, the stock usually goes up in value.", ["stocks"]],
+    ["Share", "One unit of a company's stock. If you buy 3 shares, you own 3 pieces of that company.", ["shares"]],
+    ["Stock price", "How much it costs to buy one share of a company's stock. It changes every day the stock market is open.", ["price per share", "share price"]],
+    ["Closing price", "The last price of a stock at the end of a trading day (4 PM Eastern time).", ["close of trading"]],
+    ["Stock symbol", "A short code for a company's stock, like AAPL for Apple or NKE for Nike. Also called a ticker.", ["ticker", "stock symbol"]],
+    ["Portfolio", "All of the investments you own, together.", []],
+    ["Market cap", "What a whole company is worth: the price of one share × the number of shares. Short for market capitalization.", ["market capitalization"]],
+    ["Large cap", "A company worth more than $10 billion. Usually big, well-known, and steadier.", []],
+    ["Mid cap", "A company worth $2 billion to $10 billion. Often growing, with some risk.", []],
+    ["Small cap", "A company worth less than $2 billion. Can grow fast, but is usually riskier.", []],
+    ["Sector", "A part of the economy, like technology, health care or energy. Companies in the same sector do similar kinds of business.", ["sectors"]],
+    ["Diversification", "Spreading your money across many different investments and sectors, so one bad investment doesn't hurt you too much. \"Don't put all your eggs in one basket.\"", ["diversified", "diversifying"]],
+    ["Dividend", "Part of a company's profits paid out to the people who own its stock, usually every 3 months.", ["dividends"]],
+    ["Reinvest", "To use money you earned from an investment (like a dividend) to buy more of that investment.", ["reinvested", "reinvesting"]],
+    ["Stock split", "When a company turns each share into more shares and divides the price by the same number. A 2-for-1 split turns 1 share worth $100 into 2 shares worth $50. Your total value doesn't change.", ["stock splits", "split their stock"]],
+    ["Reverse split", "The opposite of a stock split: shares are combined into fewer shares that each cost more. Your total value doesn't change.", []],
+    ["Money market", "A very safe savings account that pays interest. Your money grows slowly but doesn't go down like stocks can.", ["money market account", "high-yield money market"]],
+    ["Interest", "Money a bank or account pays you for keeping your money there. It's usually a percent of your balance each year.", []],
+    ["Cash", "Money that isn't invested. It's safe, but it doesn't grow.", []],
+    ["S&P 500", "A list of about 500 of the biggest companies in the U.S. People use it to measure how the whole stock market is doing.", []],
+    ["Index fund", "A single investment that owns all the stocks in an index, like the S&P 500. It's an easy way to diversify.", ["index funds"]],
+    ["Cost", "How much you paid for an investment: price per share × number of shares you bought.", []],
+    ["Value", "How much an investment is worth now: number of shares you own × today's price.", ["value today"]],
+    ["Gain", "Money you made on an investment. Gain = value today − cost (when the answer is positive).", []],
+    ["Loss", "Money you lost on an investment. When value today is less than cost, the gain/loss is negative.", []],
+    ["Return on investment (ROI)", "How much your investment grew, as a percent of what you paid. ROI = (value today − cost) ÷ cost × 100.", ["ROI", "return on investment", "rate of return"]],
+    ["Percent change", "How much something went up or down, as a percent of where it started. Percent change = (new − old) ÷ old × 100.", ["% change"]],
+    ["Risk", "The chance that an investment loses money or goes up and down a lot.", ["risky", "riskier"]],
+    ["Conservative", "An investing plan that takes less risk. It usually grows more slowly but more steadily.", []],
+    ["Beta", "A number that shows how much a stock moves compared with the whole market. The S&P 500's beta is 1. A beta of 2 means it tended to move about twice as much as the market, up or down.", []],
+    ["Compound growth", "When your earnings start earning money too, so your money grows faster and faster over time. Reinvested dividends and interest both compound.", ["compounding", "compounded"]],
+  ];
+  const vocabIndex = [];
+  VOCAB.forEach(([term, def, alts]) => [term, ...alts].forEach((w) => vocabIndex.push({ w, term, def })));
+  vocabIndex.sort((a, b) => b.w.length - a.w.length);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const termRe = new RegExp("(^|[^A-Za-z0-9&])(" + vocabIndex.map((v) => escRe(v.w)).join("|") + ")(?![A-Za-z0-9])", "i");
+  const findTerm = (word) => vocabIndex.find((v) => v.w.toLowerCase() === word.toLowerCase());
+
+  function renderVocab(filter) {
+    const q = (filter || "").trim().toLowerCase();
+    const list = [...VOCAB].sort((a, b) => a[0].localeCompare(b[0]))
+      .filter(([t, d, alts]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q) || alts.some((x) => x.toLowerCase().includes(q)));
+    $("vocabList").innerHTML = list.length
+      ? list.map(([t, d]) => `<dt id="vocab-${esc(t.replace(/\W+/g, "-"))}">${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")
+      : `<p class="muted">No words match "${esc(filter)}".</p>`;
+  }
+  function openVocab(term) {
+    hideTermPop();
+    $("vocabSearch").value = "";
+    renderVocab("");
+    $("vocabPanel").hidden = false;
+    if (term) {
+      const el = document.getElementById("vocab-" + term.replace(/\W+/g, "-"));
+      if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
+    } else {
+      $("vocabSearch").focus();
+    }
+  }
+  // Underline vocabulary words in the page text (first time each word appears in a section).
+  function linkTerms(root) {
+    if (!root) return;
+    const seen = new Set([...root.querySelectorAll(".term")].map((t) => t.dataset.term));
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest("button, input, .term, script, h1, h2, h3, h4, label, .amt, .cap, .sector, .chip, .idea, table, .risk-scale, figcaption, code") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      let text = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      let changed = false;
+      let m;
+      while ((m = termRe.exec(text))) {
+        const hit = findTerm(m[2]);
+        if (!hit || seen.has(hit.term)) {
+          const cut = m.index + m[0].length;
+          frag.appendChild(document.createTextNode(text.slice(0, cut)));
+          text = text.slice(cut);
+          continue;
+        }
+        seen.add(hit.term);
+        changed = true;
+        const start = m.index + m[1].length;
+        frag.appendChild(document.createTextNode(text.slice(0, start)));
+        const span = document.createElement("span");
+        span.className = "term";
+        span.tabIndex = 0;
+        span.dataset.term = hit.term;
+        span.textContent = m[2];
+        frag.appendChild(span);
+        text = text.slice(start + m[2].length);
+      }
+      if (!changed) return;
+      frag.appendChild(document.createTextNode(text));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function showTermPop(el) {
+    const t = VOCAB.find((v) => v[0] === el.dataset.term);
+    if (!t) return;
+    const pop = $("termPop");
+    pop.innerHTML = `<strong>${esc(t[0])}</strong><p>${esc(t[1])}</p><button type="button" class="link-btn" data-open="${esc(t[0])}">See all vocabulary words →</button>`;
+    pop.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = Math.min(320, window.innerWidth - 20);
+    pop.style.width = w + "px";
+    pop.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, r.left + window.scrollX)) + "px";
+    pop.style.top = r.bottom + window.scrollY + 6 + "px";
+  }
+  function hideTermPop() { $("termPop").hidden = true; }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest(".term");
+    if (t) { showTermPop(t); return; }
+    const open = e.target.closest("[data-open]");
+    if (open) { openVocab(open.dataset.open); return; }
+    if (!e.target.closest("#termPop")) hideTermPop();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("term")) { e.preventDefault(); showTermPop(e.target); }
+    if (e.key === "Escape") { hideTermPop(); $("vocabPanel").hidden = true; }
+  });
+  $("vocabBtn").addEventListener("click", () => openVocab(null));
+  $("vocabClose").addEventListener("click", () => ($("vocabPanel").hidden = true));
+  $("vocabPanel").addEventListener("click", (e) => { if (e.target.id === "vocabPanel") $("vocabPanel").hidden = true; });
+  $("vocabSearch").addEventListener("input", (e) => renderVocab(e.target.value));
+  const TERM_AREAS = ["intro", "pickHelp", "ideas", "choiceStep", "reviewStep", "adjustStep", "quizBox", "splitNote", "divNote", "riskWrap", "cmpQuiz"];
+  const linkAll = () => TERM_AREAS.forEach((id) => linkTerms($(id)));
+
   // ---------- master render ----------
   function render() {
     const phase = S.phase;
@@ -790,6 +927,7 @@
     if (phase !== "results") { renderBudget(); renderPortfolio(); renderQuote(); }
     if (phase === "adjust") renderAdjust();
     if (phase === "results") renderResults();
+    linkAll();
   }
 
   // ---------- events ----------

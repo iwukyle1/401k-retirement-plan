@@ -272,3 +272,22 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 
 .div-note { display: block; font-size: .72rem; color: #1f6b46; font-weight: 600; white-space: nowrap; }
 .div-box { background: #f1faf4; border-color: #a8d8bd; }
+
+/* vocabulary */
+.masthead .wrap { position: relative; }
+.vocab-btn { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 9px; border: 2px solid var(--gold); background: transparent; color: #fff; cursor: pointer; }
+.vocab-btn:hover { background: rgba(255, 255, 255, .12); }
+.vocab-modal { max-width: 640px; max-height: 85vh; display: flex; flex-direction: column; }
+.vocab-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.vocab-head .small-btn { margin: 0; }
+#vocabSearch { font: inherit; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; margin: 10px 0; }
+.vocab-list { overflow: auto; margin: 0; padding-right: 6px; }
+.vocab-list dt { font-weight: 800; color: var(--brand); margin-top: 12px; padding: 2px 4px; border-radius: 4px; }
+.vocab-list dt.flash { background: #fff2c4; }
+.vocab-list dd { margin: 2px 0 0 4px; }
+.term { border-bottom: 2px dotted #6b8cc7; cursor: help; }
+.term:hover, .term:focus { background: #eaf1ff; outline: none; }
+.term-pop { position: absolute; z-index: 60; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(20, 30, 50, .2); font-size: .92rem; }
+.term-pop p { margin: 4px 0 6px; }
+@media (max-width: 640px) { .vocab-btn { position: static; transform: none; margin-top: 10px; } }
+@media print { .term { border-bottom: none; } }

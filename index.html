@@ -4,15 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <header class="masthead">
   <div class="wrap">
     <p class="course">Transitional Math QLS · Argo Community High School · Summit, IL</p>
     <h1>401k Retirement Plan</h1>
+    <button id="vocabBtn" class="vocab-btn no-print" type="button">📖 Vocabulary</button>
   </div>
 </header>
+
+<div id="vocabPanel" class="modal-backdrop no-print" hidden>
+  <div class="modal vocab-modal" role="dialog" aria-modal="true" aria-labelledby="vocabTitle">
+    <div class="vocab-head">
+      <h2 id="vocabTitle">📖 Vocabulary</h2>
+      <button id="vocabClose" class="btn small-btn" type="button" aria-label="Close vocabulary">✕ Close</button>
+    </div>
+    <input id="vocabSearch" type="text" autocomplete="off" placeholder="Search for a word…" aria-label="Search vocabulary">
+    <dl id="vocabList" class="vocab-list"></dl>
+  </div>
+</div>
+<div id="termPop" class="term-pop no-print" hidden></div>
 
 <main class="wrap">
   <div id="loading" class="card">Loading stock prices…</div>
@@ -201,6 +214,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
