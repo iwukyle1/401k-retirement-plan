@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="masthead">
@@ -72,6 +72,12 @@
       <button id="choiceMore" class="btn">Buy more stocks <span class="muted">(up to <span class="maxS">15</span>)</span></button>
       <button id="choiceShares" class="btn primary">Buy more shares of my stocks</button>
     </div>
+    <p class="choice-or">Or, if you're happy with the stocks you have, decide what to do with the money that's left:</p>
+    <div class="actions" style="margin-top:6px">
+      <button id="choiceMMF" class="btn">💰 Put the rest in a high-yield money market</button>
+      <button id="choiceCash" class="btn">💵 Keep the rest as cash</button>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">A money market account pays interest, so your money grows slowly and safely. Cash just sits there and doesn't grow.</p>
   </section>
 
   <section id="reviewStep" class="card highlight" hidden>
@@ -186,6 +192,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

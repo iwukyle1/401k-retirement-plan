@@ -243,7 +243,11 @@
     $("mmfToggle").checked = !!S.mmf;
     const affordable = S.picks.filter((p) => cents(p.p0) <= remain).map((p) => p.n);
     const msg = $("adjustMsg");
-    if (affordable.length) {
+    if (S.leftoverChoice) {
+      flash(msg, S.leftoverChoice === "mmf"
+        ? `You chose to put your remaining ${money(remain / 100)} in a high-yield money market. Click the button below to see what your 401k is worth today — or buy more shares first if you change your mind.`
+        : `You chose to keep your remaining ${money(remain / 100)} as cash. Click the button below to see what your 401k is worth today — or buy more shares first if you change your mind.`, "ok");
+    } else if (affordable.length) {
       flash(msg, `Tip: you still have enough money to buy another share of ${affordable.slice(0, 4).join(", ")}${affordable.length > 4 ? ", and more" : ""}.`);
     } else if (S.picks.length < D.max_stocks) {
       flash(msg, `You can't afford another share of the stocks you own. You could search for a cheaper company to add (you have ${S.picks.length} of ${D.max_stocks}), or put the rest in the money market.`);
@@ -703,13 +707,19 @@
     $("search").focus();
     $("pickStep").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  $("choiceShares").addEventListener("click", () => $("donePicking").click());
+  $("choiceShares").addEventListener("click", () => { S.leftoverChoice = null; save(); $("donePicking").click(); });
+  $("choiceMMF").addEventListener("click", () => { S.mmf = true; S.leftoverChoice = "mmf"; save(); $("donePicking").click(); });
+  $("choiceCash").addEventListener("click", () => { S.mmf = false; S.leftoverChoice = "cash"; save(); $("donePicking").click(); });
   $("donePicking").addEventListener("click", () => {
     if (S.picks.length < D.min_stocks) return;
     S.phase = "review"; save(); render();
     $("reviewStep").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  $("mmfToggle").addEventListener("change", (e) => { S.mmf = e.target.checked; save(); });
+  $("mmfToggle").addEventListener("change", (e) => {
+    S.mmf = e.target.checked;
+    if (S.leftoverChoice) S.leftoverChoice = S.mmf ? "mmf" : "cash";
+    save(); render();
+  });
   $("reveal").addEventListener("click", () => {
     if (S.picks.length < D.min_stocks) return;
     S.phase = "results"; save(); render();

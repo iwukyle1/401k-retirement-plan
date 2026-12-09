@@ -249,3 +249,5 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .tab { font: inherit; font-weight: 600; padding: 7px 16px; border: none; background: #fff; color: var(--muted); cursor: pointer; }
 .tab + .tab { border-left: 1px solid var(--line); }
 .tab.active { background: var(--brand); color: #fff; }
+
+.choice-or { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #cfe6d9; font-weight: 600; }
