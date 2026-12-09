@@ -263,7 +263,7 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .cmp-ans .hint { white-space: normal; max-width: 320px; }
 /* grade (printout only) */
 .print-only { display: none; }
-.grade-box { align-items: center; gap: 16px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; margin: 8px 0 12px; }
+.grade-box { flex-direction: column; gap: 8px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; margin: 8px 0 12px; }
 .grade-pts, .grade-pct { display: flex; flex-direction: column; padding-right: 16px; border-right: 1px solid var(--line); }
 .grade-pts b, .grade-pct b { font-size: 1.8rem; font-weight: 800; }
 .grade-notes { font-size: .9rem; }
@@ -338,3 +338,9 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .key-item li { margin: 3px 0; }
 .yours { display: block; font-size: .8rem; color: var(--muted); }
 #checkFree { align-self: center; }
+
+.grade-top { display: flex; align-items: center; gap: 16px; }
+.grade-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.grade-table td { padding: 3px 6px; border-top: 1px solid var(--line); }
+.grade-table .num { text-align: right; white-space: nowrap; }
+.grade-table tfoot td { border-top: 2px solid var(--ink); font-weight: 700; }

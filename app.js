@@ -536,6 +536,7 @@
         right: gradeInfo.itemsRight + gradeInfo.cmpRight,
         total: gradeInfo.items + gradeInfo.cmp,
         blank: gradeInfo.blank,
+        sections: JSON.parse(JSON.stringify(gradeInfo.sections)),
         shown: !!(S.showAnswers || S.cmpShow),
         when: new Date().toISOString(),
       };
@@ -554,8 +555,40 @@
   }
   window.addEventListener("beforeprint", beforePrint);
   window.addEventListener("afterprint", afterPrint);
-  const gradeInfo = { items: 0, cmp: 0, itemsRight: 0, cmpRight: 0, blank: 0 };
+  // Every student is graded out of the same total. Each section's points are split evenly
+  // among the answers in that section, so the number of stocks doesn't change the total.
+  const GRADE_SECTIONS = [
+    { id: "gl", label: "Gain/loss for each stock", points: 15 },
+    { id: "roi", label: "% change (ROI) for each stock", points: 15 },
+    { id: "tot", label: "Total rows (stocks total, money market, Total 401k)", points: 10 },
+    { id: "cmp", label: "Comparisons (S&P 500 fund and money market)", points: 10 },
+  ];
+  const GRADE_TOTAL = GRADE_SECTIONS.reduce((s, x) => s + x.points, 0);
+  const gradeInfo = { items: 0, cmp: 0, itemsRight: 0, cmpRight: 0, blank: 0,
+    sections: { gl: { right: 0, n: 0 }, roi: { right: 0, n: 0 }, tot: { right: 0, n: 0 }, cmp: { right: 0, n: 0 } } };
   function renderGrade() {
+    const Fs = S.final && S.final.sections;
+    if (!S.final || Fs) {
+      const secs = Fs || gradeInfo.sections;
+      const F = S.final;
+      const blank = F ? F.blank : gradeInfo.blank;
+      const shown = F ? F.shown : !!(S.showAnswers || S.cmpShow);
+      let earned = 0;
+      const lines = GRADE_SECTIONS.map((g) => {
+        const s = secs[g.id] || { right: 0, n: 0 };
+        const pts = s.n ? (g.points * s.right) / s.n : 0;
+        earned += pts;
+        return `<tr><td>${esc(g.label)}</td><td class="num">${s.right} of ${s.n} correct</td><td class="num"><b>${pts.toFixed(1)}</b> / ${g.points}</td></tr>`;
+      }).join("");
+      const total = Math.round(earned);
+      const pct = (total / GRADE_TOTAL) * 100;
+      $("gradeBox").innerHTML = `<div class="grade-top"><div class="grade-pts"><span class="label">Points</span><b>${total} / ${GRADE_TOTAL}</b></div>
+        <div class="grade-pct"><span class="label">Grade</span><b>${pct.toFixed(1)}%</b></div>
+        <div class="grade-notes"><strong>Calculation grade</strong>${blank > 0 ? `<br>${blank} answer${blank === 1 ? "" : "s"} left blank` : ""}${F ? `<br>Answers locked ${new Date(F.when).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : ""}${shown ? "<br>Used “Show me the correct answers” — answers that weren't right before that count as wrong" : ""}</div></div>
+        <table class="grade-table"><tbody>${lines}</tbody><tfoot><tr><td>Total (rounded to the nearest point)</td><td></td><td class="num"><b>${total}</b> / ${GRADE_TOTAL}</td></tr></tfoot></table>`;
+      return;
+    }
+    // (answers locked by an older version of the site: 1 point per answer)
     const F = S.final;
     const totalQs = F ? F.total : gradeInfo.items + gradeInfo.cmp;
     const right = F ? F.right : gradeInfo.itemsRight + gradeInfo.cmpRight;
@@ -687,9 +720,12 @@
     gradeInfo.items = items.length * 2;
     gradeInfo.itemsRight = 0;
     gradeInfo.blank = 0;
+    ["gl", "roi", "tot"].forEach((k) => (gradeInfo.sections[k] = { right: 0, n: 0 }));
     items.forEach((it) => ["g", "p"].forEach((k) => {
       const res = gradeItem(it, k);
-      if (res.ok) gradeInfo.itemsRight++;
+      const sec = it.key.startsWith("_") ? "tot" : k === "g" ? "gl" : "roi";
+      gradeInfo.sections[sec].n++;
+      if (res.ok) { gradeInfo.itemsRight++; gradeInfo.sections[sec].right++; }
       else if (res.blank) gradeInfo.blank++;
     }));
     if (S.locked) {
@@ -876,9 +912,10 @@
     let right = 0;
     gradeInfo.cmp = qs.length;
     gradeInfo.cmpRight = 0;
+    gradeInfo.sections.cmp = { right: 0, n: qs.length };
     qs.forEach((q) => {
       const res = gradeRaw(A[q.key], q.correct, 0.004);
-      if (res.ok) gradeInfo.cmpRight++;
+      if (res.ok) { gradeInfo.cmpRight++; gradeInfo.sections.cmp.right++; }
       else if (res.blank) gradeInfo.blank++;
     });
     if (S.cmpJustChecked) {
