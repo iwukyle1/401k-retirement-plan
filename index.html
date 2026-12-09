@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>401k Retirement Plan · Transitional Math QLS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <p class="course">Transitional Math QLS · Argo Community High School · Summit, IL</p>
+    <h1>401k Retirement Plan</h1>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="loading" class="card">Loading stock prices…</div>
+
+  <section id="intro" class="card intro" hidden>
+    <p class="big">Congratulations! It is <strong id="startDate"></strong>, and you have gotten a new job.</p>
+    <p>You have decided to invest in your 401k. Between your contribution and your company's contribution, you will be able to invest <strong id="budgetText">$3,000</strong>.</p>
+    <p><strong>Pick <span class="minS">8</span> to <span class="maxS">15</span> stocks you would like to invest in.</strong> To start, you buy <em>one share</em> of each company you pick.</p>
+    <label class="name-field">Your name <input id="studentName" type="text" autocomplete="off" placeholder="First and last name"></label>
+  </section>
+
+  <section id="budgetBar" class="card budget" hidden>
+    <div class="budget-row">
+      <div><span class="label">Spent</span><span id="spent" class="amt">$0.00</span></div>
+      <div><span class="label">Remaining</span><span id="remaining" class="amt good">$3,000.00</span></div>
+      <div><span class="label">Stocks picked</span><span id="count" class="amt">0 / 15</span></div>
+    </div>
+    <div class="meter"><div id="meterFill"></div></div>
+  </section>
+
+  <section id="pickStep" class="card" hidden>
+    <h2 id="pickTitle">Step 1: Pick your stocks</h2>
+    <p id="pickHelp" class="muted">Type a company name (like <em>Nike</em> or <em>McDonald's</em>) or a stock symbol (like <em>NKE</em>). The price shown is what one share cost at the close of trading on <span class="tradeDate"></span>.</p>
+    <div class="search">
+      <input id="search" type="text" autocomplete="off" placeholder="Search for a company…" aria-label="Search for a company">
+      <ul id="suggestions" class="suggestions" hidden></ul>
+    </div>
+    <div id="quote" class="quote" hidden></div>
+    <p id="pickMsg" class="msg" hidden></p>
+  </section>
+
+  <section id="portfolioStep" class="card" hidden>
+    <h2>My portfolio</h2>
+    <div class="table-scroll">
+      <table class="portfolio">
+        <thead><tr><th>Company</th><th>Symbol</th><th class="num">Price per share</th><th class="num">Shares</th><th class="num">Cost</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td colspan="4">Total spent on stocks</td><td class="num" id="totalCost"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <p id="emptyNote" class="muted">You haven't picked any stocks yet.</p>
+    <button id="donePicking" class="btn primary" disabled>I'm done picking my stocks</button>
+  </section>
+
+  <section id="adjustStep" class="card highlight" hidden>
+    <h2>Step 2: Spend as close to <span class="budgetAmt">$3,000</span> as you can</h2>
+    <p>You have <strong id="leftText"></strong> left over.</p>
+    <p>Use the <strong>+</strong> and <strong>−</strong> buttons in your portfolio to buy more shares of your stocks, or search above to pick more companies (up to <span class="maxS">15</span>), until you have spent as close to <span class="budgetAmt">$3,000</span> as possible.</p>
+    <div class="mmf">
+      <label><input type="checkbox" id="mmfToggle"> Put my remaining money in a <strong>high-yield money market</strong> account instead of leaving it as cash.</label>
+      <p class="muted small">A money market account is like a savings account that pays interest. It is very safe, but it usually grows more slowly than stocks. Cash that is not invested earns nothing.</p>
+    </div>
+    <p id="adjustMsg" class="msg" hidden></p>
+    <button id="reveal" class="btn primary">I'm finished — show me what my 401k is worth today</button>
+  </section>
+
+  <section id="results" class="card" hidden>
+    <h2>Fast forward to today: <span id="asOf"></span></h2>
+    <p id="studentLine" class="muted"></p>
+    <div class="summary">
+      <div class="tile"><span class="label">You invested</span><span id="rInvested" class="amt"></span></div>
+      <div class="tile"><span class="label">Your 401k is worth</span><span id="rNow" class="amt"></span></div>
+      <div class="tile"><span class="label">Gain / loss</span><span id="rGain" class="amt"></span></div>
+    </div>
+    <div class="table-scroll">
+      <table class="portfolio results-table">
+        <thead><tr>
+          <th>Company</th><th class="num">Shares bought</th><th class="num">Price then</th><th class="num">Cost</th>
+          <th class="num">Shares now</th><th class="num">Price today</th><th class="num">Value today</th><th class="num">Gain / loss</th><th class="num">% change</th>
+        </tr></thead>
+        <tbody id="resultRows"></tbody>
+        <tfoot id="resultFoot"></tfoot>
+      </table>
+    </div>
+    <p id="splitNote" class="muted small" hidden>* <strong>Stock split:</strong> the company split its stock, so each share you bought turned into more shares. Your money didn't change on the day of the split — you just owned more shares that each cost less.</p>
+    <h3>Which stocks did best?</h3>
+    <div id="bars" class="bars"></div>
+    <h3>How does your plan compare?</h3>
+    <div id="compare" class="compare"></div>
+    <div class="actions no-print">
+      <button id="printBtn" class="btn">Print / save as PDF</button>
+      <button id="restart" class="btn ghost">Start over</button>
+    </div>
+  </section>
+
+  <p id="restartConfirm" class="card msg no-print" hidden>
+    Erase your portfolio and start over?
+    <button id="restartYes" class="btn small-btn">Yes, start over</button>
+    <button id="restartNo" class="btn ghost small-btn">Cancel</button>
+  </p>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="credit">This site was created by <strong>Kyle Stern</strong> for Transitional Math QLS at Argo Community High School.</p>
+    <p id="dataNote" class="small"></p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
