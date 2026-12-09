@@ -1,0 +1,7 @@
+{
+  "budget": 3000,
+  "min_stocks": 8,
+  "max_stocks": 15,
+  "years_back": 5,
+  "fixed_start_date": null
+}
