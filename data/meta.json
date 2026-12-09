@@ -97,6 +97,13 @@
 "shares0": 563265984.0,
 "shares0_date": "2021-12-09"
 },
+"AMT": {
+"sector": "Real Estate",
+"shares": 463763524.8661384,
+"shares0": 455649504.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "AMZN": {
 "sector": "Consumer Cyclical",
 "shares": 10813137366.811857,
@@ -629,6 +636,13 @@
 "shares0": 197876992.0,
 "shares0_date": "2021-12-09"
 },
+"DOW": {
+"sector": "Basic Materials",
+"shares": 723881920.45134,
+"shares0": 735747008.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "DPZ": {
 "sector": "Consumer Cyclical",
 "shares": 32896057.075225014,
@@ -692,6 +706,13 @@
 "shares0": 134912000.0,
 "shares0_date": "2021-12-09"
 },
+"EQIX": {
+"sector": "Real Estate",
+"shares": 98988318.43471959,
+"shares0": 90653948.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "ETSY": {
 "sector": "Consumer Cyclical",
 "shares": 86205882.81424494,
@@ -719,6 +740,13 @@
 "checked": "2026-12-09",
 "shares0": 4004250112.0,
 "shares0_date": "2021-12-09"
+},
+"FCX": {
+"sector": "Basic Materials",
+"shares": 1434936066.9570158,
+"shares0": 1468470016.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
 },
 "FDX": {
 "sector": "Industrials",
@@ -1098,6 +1126,13 @@
 "shares0": 398518016.0,
 "shares0_date": "2021-12-09"
 },
+"LIN": {
+"sector": "Basic Materials",
+"shares": 459083796.5829146,
+"shares0": 512672992.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "LLY": {
 "sector": "Healthcare",
 "shares": 890745008.3112142,
@@ -1336,6 +1371,13 @@
 "shares0": 1962739968.0,
 "shares0_date": "2021-12-09"
 },
+"NEM": {
+"sector": "Basic Materials",
+"shares": 1039193232.1839081,
+"shares0": 799126016.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "NET": {
 "sector": "Technology",
 "shares": 358392265.5319149,
@@ -1391,6 +1433,13 @@
 "checked": "2026-12-09",
 "shares0": 207921000.0,
 "shares0_date": "2021-12-09"
+},
+"NUE": {
+"sector": "Basic Materials",
+"shares": 224944179.5571732,
+"shares0": 272000000.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
 },
 "NVDA": {
 "sector": "Technology",
@@ -1483,6 +1532,13 @@
 "shares0": 48422800.0,
 "shares0_date": "2021-12-09"
 },
+"PLD": {
+"sector": "Real Estate",
+"shares": 972270986.6333541,
+"shares0": 740182016.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
+},
 "PLNT": {
 "sector": "Consumer Cyclical",
 "shares": 74568615.25687598,
@@ -1503,6 +1559,13 @@
 "checked": "2026-12-09",
 "shares0": 66819700.0,
 "shares0_date": "2021-12-09"
+},
+"PSA": {
+"sector": "Real Estate",
+"shares": 186843452.2071685,
+"shares0": 175462000.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
 },
 "PTLO": {
 "sector": "Consumer Cyclical",
@@ -1678,6 +1741,13 @@
 "checked": "2026-12-09",
 "shares0": 125432000.0,
 "shares0_date": "2021-12-09"
+},
+"SHW": {
+"sector": "Basic Materials",
+"shares": 241588068.17579567,
+"shares0": 262196000.0,
+"shares0_date": "2021-12-09",
+"checked": "2026-12-09"
 },
 "SJM": {
 "sector": "Consumer Defensive",
