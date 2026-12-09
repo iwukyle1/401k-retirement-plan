@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header class="masthead">
@@ -131,6 +131,7 @@
       <h3>Your turn: calculate your gain or loss</h3>
       <p>Fill in the last two columns for <strong>each stock</strong> and for the <strong>total rows</strong> at the bottom (Stocks total, money market if you used one, and Total 401k). Then click <strong>Check my answers</strong>.</p>
       <ul>
+        <li><strong>Value today</strong> already includes shares bought with your reinvested dividends (💵).</li>
         <li><strong>Gain / loss</strong> = Value today − Cost. Round to the nearest cent. If you lost money, use a minus sign (like <code>-12.50</code>).</li>
         <li><strong>% change</strong> is your <strong>return on investment (ROI)</strong>. Round to the nearest <strong>hundredth</strong> of a percent (like <code>23.45</code> or <code>-8.10</code>).</li>
       </ul>
@@ -154,6 +155,12 @@
       <button id="showAnswersBtn" class="btn ghost" hidden>Show me the correct answers</button>
       <p id="quizMsg" class="msg" hidden></p>
       <div id="quizExplain" class="explain" hidden></div>
+    </div>
+    <div id="divNote" class="split-box div-box" hidden>
+      <h3>💵 What are dividends?</h3>
+      <p>Some companies share part of their profits with the people who own their stock. These payments are called <strong>dividends</strong>. For example, if a company pays a $0.50 dividend and you own 2 shares, you get $1.00.</p>
+      <p>In a 401k, dividends are usually <strong>reinvested</strong>: the money is used right away to buy more shares of the same stock, even a small piece of a share. Those new shares can earn dividends too, so your shares keep growing. That's why some of your "Shares now" numbers have decimals.</p>
+      <p class="muted small">Not every company pays dividends. Many fast-growing companies keep their profits to grow the business instead.</p>
     </div>
     <div id="splitNote" class="split-box" hidden>
       <h3>✂️ What is a stock split?</h3>
@@ -194,6 +201,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

@@ -269,3 +269,6 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
   .print-only { display: flex !important; }
   .explain, #quizMsg { display: none !important; }
 }
+
+.div-note { display: block; font-size: .72rem; color: #1f6b46; font-weight: 600; white-space: nowrap; }
+.div-box { background: #f1faf4; border-color: #a8d8bd; }

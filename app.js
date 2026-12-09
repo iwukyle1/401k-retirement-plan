@@ -280,7 +280,8 @@
     const priceThenAdj = r.p.p0 / r.f;
     return parts.join(" ") +
       ` The split itself didn't change what your investment was worth — it just ${r.f >= 1 ? "cut it into more, cheaper shares" : "combined it into fewer, more expensive shares"}.` +
-      ` Your ${money(r.c)} bought what is now ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"}, so you really paid ${money(priceThenAdj)} for each of today's shares.` +
+      ` Your ${money(r.c)} bought what became ${shareFmt(r.splitShares)} share${r.splitShares === 1 ? "" : "s"} after the split, so you really paid ${money(priceThenAdj)} for each of today's shares.` +
+      (r.divShares > 0.0005 ? ` Reinvested dividends added ${shareFmt(r.divShares)} more share${r.divShares === 1 ? "" : "s"}.` : "") +
       ` <strong>Today: ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"} × ${money(r.p1)} = ${money(r.v)}</strong>.`;
   }
 
@@ -533,17 +534,21 @@
   // ---------- results ----------
   function renderResults() {
     const rows = [];
-    let cost = 0, value = 0, anySplit = false;
+    let cost = 0, value = 0, anySplit = false, anyDiv = false;
     for (const p of S.picks) {
       const s = D.stocks[p.t];
       const f = s ? s.f : 1;
       const p1 = s ? s.p1 : p.p0;
       const c = p.p0 * p.shares;
-      const nowShares = p.shares * f;
+      const d = s && s.d ? s.d : 1;
+      const splitShares = p.shares * f;
+      const nowShares = Math.round(splitShares * d * 1000) / 1000; // shares rounded to 3 decimals, as shown
+      const divShares = Math.max(0, nowShares - splitShares);
+      if (divShares > 0.0005) anyDiv = true;
       const v = nowShares * p1;
       if (f !== 1) anySplit = true;
       cost += c; value += v;
-      rows.push({ p, c, nowShares, p1, v, f, pct: (v - c) / c * 100 });
+      rows.push({ p, c, nowShares, splitShares, divShares, nd: (s && s.nd) || 0, p1, v, f, pct: (v - c) / c * 100 });
     }
     const leftover = remainingC() / 100;
     const mmfGrowth = (D.money_market && D.money_market.growth) || 1;
@@ -600,7 +605,7 @@
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
       <td class="num">${r.p.shares}</td><td class="num">${money(r.p.p0)}</td><td class="num">${money(r.c)}</td>
-      <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">✂️</span>' : ""}</td>
+      <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">✂️</span>' : ""}${r.divShares > 0.0005 ? `<span class="div-note">💵 +${shareFmt(r.divShares)} from dividends</span>` : ""}</td>
       <td class="num">${money(r.p1)}</td><td class="num"><b>${money(r.v)}</b></td>
       ${quizCell(r.p.t, "g")}${quizCell(r.p.t, "p")}</tr>` +
       (r.f !== 1 ? `<tr class="split-row"><td colspan="9"><span class="split">✂️ Stock split</span> ${splitStory(r)}</td></tr>` : "")).join("");
@@ -614,6 +619,7 @@
     foot += `<tr><td>Total 401k</td><td></td><td></td><td class="num">${money(S.budget)}</td><td></td><td></td><td class="num">${money(total)}</td>${quizCell("_total", "g")}${quizCell("_total", "p")}</tr>`;
     $("resultFoot").innerHTML = foot;
     $("splitNote").hidden = !anySplit;
+    $("divNote").hidden = !anyDiv;
     $("barsWrap").hidden = !done;
     $("checkBtn").hidden = done;
     $("showAnswersBtn").hidden = done || (S.tries || 0) < 2;
@@ -673,7 +679,7 @@
 
     // comparisons
     const cmp = [[`Your plan`, total, "The stocks you picked" + (leftover > 0 ? (S.mmf ? " plus the money market" : " plus your leftover cash") : ""), true]];
-    if (D.spy) cmp.push([`S&P 500 index fund`, S.budget / D.spy.p0 * D.spy.f * D.spy.p1, `If you had put all ${money(S.budget)} in a fund that owns the 500 biggest U.S. companies (SPY)`]);
+    if (D.spy) cmp.push([`S&P 500 index fund`, S.budget / D.spy.p0 * D.spy.f * (D.spy.d || 1) * D.spy.p1, `If you had put all ${money(S.budget)} in a fund that owns the 500 biggest U.S. companies (SPY), with dividends reinvested`]);
     if (D.money_market) cmp.push([`All in a money market`, S.budget * mmfGrowth, `If you had put all ${money(S.budget)} in a high-yield money market account`]);
     cmp.push([`Kept it as cash`, S.budget, "If you had not invested at all"]);
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
@@ -922,7 +928,7 @@
       S = saved && saved.v === 1 && Array.isArray(saved.picks) ? saved : fresh();
       $("loading").hidden = true;
       const mm = D.money_market;
-      $("dataNote").innerHTML = `Stock prices are closing prices from Yahoo Finance, last updated ${fmtDate(D.as_of)}. Share counts include stock splits; dividends are not included. ` +
+      $("dataNote").innerHTML = `Stock prices are closing prices from Yahoo Finance, last updated ${fmtDate(D.as_of)}. Share counts include stock splits and reinvested dividends (each dividend buys more shares at that day's closing price). ` +
         (mm && mm.source ? `Money market growth is estimated from the ${esc(mm.source)}. ` : "") +
         `For classroom learning only — not investment advice.`;
       render();

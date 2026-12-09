@@ -100,8 +100,24 @@ def summarize(sub, target, today):
             if r and r > 0 and r != 1 and ts.date() > d0:
                 factor *= r
                 splits.append([ts.date().isoformat(), round(r, 4)])
+    # Dividends reinvested: each dividend buys more shares at that day's closing price.
+    # Yahoo's Close and Dividends are both split-adjusted, so they can be combined directly.
+    drip = 1.0
+    divs_paid = 0
+    if "Dividends" in sub:
+        close_by_day = {ts.date(): num(v) for ts, v in close.items()}
+        for ts, dv in sub["Dividends"].dropna().items():
+            dv = num(dv)
+            day = ts.date()
+            if dv and dv > 0 and d0 < day <= d1:
+                px = close_by_day.get(day)
+                if px:
+                    drip *= 1 + dv / px
+                    divs_paid += 1
     # Yahoo's Close is already split-adjusted; undo that to get the real price then.
     return {
+        "d": round(drip, 6),
+        "nd": divs_paid,
         "d0": d0.isoformat(),
         "d1": d1.isoformat(),
         "p0": round(p0_adj * factor, 2),
@@ -279,7 +295,7 @@ def main():
         s = summaries[t]
         m = meta.get(t, {})
         entry = {"n": c["name"], "a": c.get("aka", ""), "p0": s["p0"], "f": s["f"],
-                 "p1": s["p1"], "sp": s["sp"], "sec": m.get("sector", "")}
+                 "p1": s["p1"], "sp": s["sp"], "sec": m.get("sector", ""), "d": s["d"], "nd": s["nd"]}
         if m.get("shares"):
             # value of the whole company (billions of $): today, and about what it was on the start date
             entry["c1"] = round(m["shares"] * s["p1"] / 1e9, 2)
@@ -311,7 +327,8 @@ def main():
         "budget": CONFIG.get("budget", 3000),
         "min_stocks": CONFIG.get("min_stocks", 8),
         "max_stocks": CONFIG.get("max_stocks", 15),
-        "spy": {"p0": spy["p0"], "f": spy["f"], "p1": spy["p1"]},
+        "spy": {"p0": spy["p0"], "f": spy["f"], "p1": spy["p1"], "d": spy["d"]},
+        "dividends_reinvested": True,
         "money_market": money_market_growth(dt.date.fromisoformat(spy["d0"]),
                                             dt.date.fromisoformat(spy["d1"]),
                                             previous.get("money_market")),
