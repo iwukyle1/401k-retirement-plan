@@ -152,8 +152,8 @@
     let note = "";
     let disabled = false;
     let label = `Buy 1 share`;
-    if (have && S.phase === "pick") {
-      disabled = true; note = "You already own this one. After you finish picking, you can buy more shares.";
+    if (have && S.phase === "pick" && S.picks.length < D.min_stocks) {
+      disabled = true; note = `You already own this one. Once you have ${D.min_stocks} stocks, you can buy more shares.`;
     } else if (have) {
       label = "Buy 1 more share";
       if (cents(price) > remain) { disabled = true; note = `You only have ${money(remain / 100)} left, so you can't afford another share.`; }
@@ -193,7 +193,8 @@
   // ---------- portfolio ----------
   function renderPortfolio() {
     const tb = $("rows");
-    const adjusting = S.phase === "adjust";
+    // + / − buttons work in step 2, and also as soon as the student owns the minimum number of stocks
+    const adjusting = S.phase === "adjust" || (S.phase === "pick" && S.picks.length >= D.min_stocks);
     const remain = remainingC();
     tb.innerHTML = S.picks.map((p, i) => {
       const canAdd = adjusting && cents(p.p0) <= remain;
