@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan</title>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header class="masthead">
@@ -134,6 +134,7 @@
     <h2>Fast forward to today: <span id="asOf"></span></h2>
     <p id="studentLine" class="muted"></p>
     <div id="gradeBox" class="grade-box print-only"></div>
+    <div id="answerKey" class="answer-key no-print" hidden></div>
     <div class="summary">
       <div class="tile"><span class="label">You invested</span><span id="rInvested" class="amt"></span></div>
       <div class="tile"><span class="label">Your 401k is worth</span><span id="rNow" class="amt"></span></div>
@@ -164,6 +165,7 @@
     </div>
     <div class="quiz-actions no-print">
       <button id="checkBtn" class="btn primary">Check my answers</button>
+      <span id="checkFree" class="muted small">Checking never lowers your grade.</span>
       <button id="showAnswersBtn" class="btn ghost" hidden>Show me the correct answers</button>
       <p id="showWarn" class="warn-label" hidden>⚠️ <strong>Warning:</strong> If you click “Show me the correct answers,” every answer you haven’t gotten right yet will count as <strong>wrong</strong> on your grade.</p>
       <p id="quizMsg" class="msg" hidden></p>
@@ -197,6 +199,17 @@
     </div>
   </section>
 
+  <div id="printConfirm" class="modal-backdrop no-print" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+      <h2 id="printTitle">Ready to turn it in?</h2>
+      <p>When you print or save as PDF, <strong>your answers will be graded and locked</strong> — you won't be able to change them. Your grade will be on the printout.</p>
+      <p style="margin-top:8px">After that, you'll see the <strong>answer key with all the work</strong> so you can learn from any mistakes.</p>
+      <div class="actions" style="margin-top:12px">
+        <button id="printYes" class="btn primary" type="button">Yes, grade and print</button>
+        <button id="printNo" class="btn" type="button">Not yet</button>
+      </div>
+    </div>
+  </div>
   <div id="restartConfirm" class="modal-backdrop no-print" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
       <h2 id="restartTitle">Start over?</h2>
@@ -215,6 +228,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

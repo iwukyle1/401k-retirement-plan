@@ -327,3 +327,14 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 
 .warn-label { flex-basis: 100%; margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff4d6; border: 2px solid #e0a400; color: #5c4300; font-size: .9rem; }
 @media print { .warn-label { display: none !important; } }
+
+/* answer key */
+.answer-key { margin: 10px 0 18px; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--accent); background: #f4fbf7; }
+.answer-key h3 { margin: 0 0 4px; }
+.key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 10px; }
+.key-item { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; }
+.key-item h4 { margin: 0 0 4px; color: var(--brand); }
+.key-item ul { margin: 0; padding-left: 18px; font-size: .9rem; }
+.key-item li { margin: 3px 0; }
+.yours { display: block; font-size: .8rem; color: var(--muted); }
+#checkFree { align-self: center; }

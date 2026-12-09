@@ -524,26 +524,46 @@
   }
 
   let printing = false;
+  const grading = () => printing || (S && S.locked);
   function beforePrint() {
     if (!S || S.phase !== "results" || printing) return;
     printing = true;   // grade every answer now, even ones never checked
     render();
+    if (!S.locked) {
+      // the first printout is the final grade: lock the answers
+      S.final = {
+        right: gradeInfo.itemsRight + gradeInfo.cmpRight,
+        total: gradeInfo.items + gradeInfo.cmp,
+        blank: gradeInfo.blank,
+        shown: !!(S.showAnswers || S.cmpShow),
+        when: new Date().toISOString(),
+      };
+      S.locked = true;
+      save();
+      render();
+    }
   }
   function afterPrint() {
     if (!printing) return;
     printing = false;
     render();
+    if (S.locked && $("answerKey") && !$("answerKey").hidden) {
+      setTimeout(() => $("answerKey").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    }
   }
   window.addEventListener("beforeprint", beforePrint);
   window.addEventListener("afterprint", afterPrint);
   const gradeInfo = { items: 0, cmp: 0, itemsRight: 0, cmpRight: 0, blank: 0 };
   function renderGrade() {
-    const totalQs = gradeInfo.items + gradeInfo.cmp;
-    const right = gradeInfo.itemsRight + gradeInfo.cmpRight;
+    const F = S.final;
+    const totalQs = F ? F.total : gradeInfo.items + gradeInfo.cmp;
+    const right = F ? F.right : gradeInfo.itemsRight + gradeInfo.cmpRight;
+    const blank = F ? F.blank : gradeInfo.blank;
+    const shown = F ? F.shown : !!(S.showAnswers || S.cmpShow);
     const pct = totalQs ? (right / totalQs) * 100 : 0;
     $("gradeBox").innerHTML = `<div class="grade-pts"><span class="label">Points</span><b>${right} / ${totalQs}</b></div>
       <div class="grade-pct"><span class="label">Grade</span><b>${pct.toFixed(1)}%</b></div>
-      <div class="grade-notes"><strong>Calculation grade</strong> (1 point per answer: each gain/loss, each % change, and each comparison)${gradeInfo.blank > 0 ? `<br>${gradeInfo.blank} answer${gradeInfo.blank === 1 ? "" : "s"} left blank` : ""}${S.showAnswers || S.cmpShow ? "<br>Used “Show me the correct answers” — answers that weren't right before that count as wrong" : ""}</div>`;
+      <div class="grade-notes"><strong>Calculation grade</strong> (1 point per answer: each gain/loss, each % change, and each comparison)${blank > 0 ? `<br>${blank} answer${blank === 1 ? "" : "s"} left blank` : ""}${F ? `<br>Answers locked ${new Date(F.when).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : ""}${shown ? "<br>Used “Show me the correct answers” — answers that weren't right before that count as wrong" : ""}</div>`;
   }
 
   // ---------- results ----------
@@ -584,6 +604,9 @@
     const totalAns = { g: gain, p: (gain / S.budget) * 100 };
     items.push({ key: "_total", label: "Total 401k", ans: totalAns, hintG: "Total worth today − " + money(S.budget), hintP: "Total gain ÷ " + money(S.budget) + " × 100", ctx: { cost: S.budget, value: total, isTotal: true, stockCost: costR } });
     const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
+    keyItems = items;
+    keyRows = rows;
+    keyExtra = { costR, valueR, leftover, leftoverNow, total, mmf: S.mmf };
     const gradeItem = (it, kind) => gradeRaw(((S.ans && S.ans[it.key]) || {})[kind], it.ans[kind], kind === "g" ? 0.004 : 0.006);
     const done = quizDone();
 
@@ -607,15 +630,15 @@
       if (S.showAnswers) {
         const mine = gradeItem(it, kind).ok;
         const val = kind === "g" ? signed(correct.g) : pctCell(correct.p);
- return `<td class="num">${val}${S.checked || printing ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
+ return `<td class="num">${val}${S.checked || grading() ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
       }
       const ans = (S.ans && S.ans[key]) || {};
-      const res = S.checked || printing ? gradeItem(it, kind) : null;
+      const res = S.checked || grading() ? gradeItem(it, kind) : null;
       const cls = res ? (res.ok ? "right" : "wrong") : "";
-      const hint = res && !res.ok
+      const hint = res && !res.ok && !S.locked
         ? (res.blank ? "Fill this in" : res.round ? (kind === "g" ? "Round to the nearest cent (2 decimal places)" : "Round to the nearest hundredth (2 decimal places)") : res.sign ? "Right number, wrong sign" : kind === "g" ? it.hintG : it.hintP + ", nearest hundredth")
         : "";
-      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(key)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(it.label)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</td>`;
+      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(key)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(it.label)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</td>`;
     };
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
@@ -636,8 +659,9 @@
     $("splitNote").hidden = !anySplit;
     $("divNote").hidden = !anyDiv;
     $("barsWrap").hidden = !done;
-    $("checkBtn").hidden = done;
-    $("showAnswersBtn").hidden = done || (S.tries || 0) < 2;
+    $("checkBtn").hidden = done || S.locked;
+    $("showAnswersBtn").hidden = done || S.locked || (S.tries || 0) < 2;
+    $("checkFree").hidden = done || S.locked;
     $("showWarn").hidden = $("showAnswersBtn").hidden;
     $("quizBox").classList.toggle("done", done);
     if (S.justChecked) {
@@ -649,7 +673,7 @@
     }
     // explain each mistake
     const explainList = [];
-    if (S.checked && !S.showAnswers) {
+    if (S.checked && !S.showAnswers && !S.locked) {
       items.forEach((it) => ["g", "p"].forEach((k) => {
         const raw = ((S.ans || {})[it.key] || {})[k];
         const res = gradeItem(it, k);
@@ -667,14 +691,16 @@
       if (res.ok) gradeInfo.itemsRight++;
       else if (res.blank) gradeInfo.blank++;
     }));
-    if (S.checked) {
+    if (S.locked) {
+      $("quizMsg").hidden = true;
+    } else if (S.checked) {
       let right = 0;
       items.forEach((it) => { if (gradeItem(it, "g").ok) right++; if (gradeItem(it, "p").ok) right++; });
       const totalQs = items.length * 2;
       const m = $("quizMsg");
       if (S.showAnswers) flash(m, "The correct answers are shown above.");
       else if (right === totalQs) flash(m, "🎉 All of your answers are correct! Great work. Scroll down to see which stocks did best.", "ok");
-      else flash(m, `Some answers need fixing. Look at the boxes marked ✗ and read why below, then check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
+      else flash(m, `Some answers need fixing. Look at the boxes marked ✗ and read why below, then check again. (Checking never lowers your grade.)${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
     } else {
       $("quizMsg").hidden = true;
     }
@@ -701,6 +727,7 @@
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
       `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
     renderCmpQuiz(cmp);
+    renderAnswerKey();
     futPlan = total;
     renderFuture();
     renderGrade();
@@ -800,6 +827,41 @@
     renderFutureOut();
   });
 
+  // ---------- answer key with work (shown after the answers are locked) ----------
+  let keyItems = [], keyRows = [], keyExtra = {}, keyCmp = { plan: 0, qs: [] };
+  function renderAnswerKey() {
+    const box = $("answerKey");
+    if (!S.locked) { box.hidden = true; box.innerHTML = ""; return; }
+    const sgn = (n) => (n < 0 ? "−" : "") + money(Math.abs(n));
+    const mark = (ok) => (ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>');
+    const yours = (raw, ok) => `<span class="yours">Your answer: ${String(raw || "").trim() ? esc(raw) : "<em>blank</em>"} ${mark(ok)}</span>`;
+    const rowsByKey = Object.fromEntries(keyRows.map((r) => [r.p.t, r]));
+    const blocks = keyItems.map((it) => {
+      const c = it.ctx, A = (S.ans || {})[it.key] || {};
+      const okG = gradeRaw(A.g, it.ans.g, 0.004).ok, okP = gradeRaw(A.p, it.ans.p, 0.006).ok;
+      const r = rowsByKey[it.key];
+      let valueWork = "";
+      if (r) valueWork = `<li>Value today = shares now × price today = ${shareFmt(r.nowShares)} × ${money(r.p1)} = <b>${money(c.value)}</b></li>`;
+      else if (it.key === "_stocks") valueWork = `<li>Total cost = ${keyRows.map((x) => money(round2(x.c))).join(" + ")} = <b>${money(c.cost)}</b></li><li>Total value today = ${keyRows.map((x) => money(round2(x.v))).join(" + ")} = <b>${money(c.value)}</b></li>`;
+      else if (it.key === "_mmf") valueWork = `<li>Value today = ${money(c.cost)} × ${(D.money_market && D.money_market.growth || 1).toFixed(6)} (growth from interest) = <b>${money(c.value)}</b></li>`;
+      else if (it.key === "_total") valueWork = `<li>Total worth today = stocks ${money(keyExtra.valueR)} + ${keyExtra.mmf ? "money market" : "cash"} ${money(keyExtra.leftoverNow)} = <b>${money(c.value)}</b></li>`;
+      return `<div class="key-item"><h4>${esc(it.label)}</h4><ul>${valueWork}
+        <li>Gain/loss = Value today − Cost = ${money(c.value)} − ${money(c.cost)} = <b>${sgn(it.ans.g)}</b> ${yours(A.g, okG)}</li>
+        <li>% change (ROI) = Gain/loss ÷ Cost × 100 = ${sgn(it.ans.g)} ÷ ${money(c.cost)} × 100 = <b>${it.ans.p < 0 ? "−" : ""}${Math.abs(it.ans.p).toFixed(2)}%</b> ${yours(A.p, okP)}</li></ul></div>`;
+    }).join("");
+    const cmpBlocks = keyCmp.qs.map((q) => {
+      const raw = (S.cmpAns || {})[q.key];
+      const ok = gradeRaw(raw, q.correct, 0.004).ok;
+      return `<li>Your plan − ${esc(q.label)} = ${money(keyCmp.plan)} − ${money(q.other)} = <b>${sgn(q.correct)}</b> ${yours(raw, ok)}</li>`;
+    }).join("");
+    box.innerHTML = `<h3>📝 Answer key with work</h3>
+      <p class="muted small">Your answers were graded and locked when you printed. Compare your work with the steps below to see where any mistakes happened.</p>
+      <div class="key-grid">${blocks}</div>
+      ${cmpBlocks ? `<div class="key-item"><h4>How your plan compared</h4><ul>${cmpBlocks}</ul></div>` : ""}`;
+    box.hidden = false;
+    linkTerms(box);
+  }
+
   // ---------- compare-your-plan practice ----------
   function renderCmpQuiz(cmp) {
     const plan = round2(cmp[0][1]);
@@ -808,7 +870,8 @@
     }));
     const A = S.cmpAns || {};
     const show = S.cmpShow;
-    const checked = S.cmpChecked || printing;
+    const checked = S.cmpChecked || grading();
+    keyCmp = { plan, qs };
     let right = 0;
     gradeInfo.cmp = qs.length;
     gradeInfo.cmpRight = 0;
@@ -838,14 +901,14 @@
         cell = `<b>${q.correct >= 0 ? "" : "−"}${money(Math.abs(q.correct))}</b>${checked ? (res.ok ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}`;
       } else {
         const cls = res ? (res.ok ? "right" : "wrong") : "";
-        const hint = res && !res.ok ? cmpExplain(q, res) : "";
-        cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
+        const hint = res && !res.ok && !S.locked ? cmpExplain(q, res) : "";
+        cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${S.locked || (res && res.ok) ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
       }
       return `<div class="cmp-row"><div class="cmp-eq">Your plan <span class="muted">(${money(plan)})</span> − ${esc(q.label)} <span class="muted">(${money(q.other)})</span> =</div><div class="cmp-ans">${cell}</div></div>`;
     }).join("");
     const allRight = checked && right === qs.length;
     let msg = "";
-    if (checked) {
+    if (checked && !S.locked) {
       if (allRight || show) {
         const words = qs.map((q) => `${money(Math.abs(q.correct))} ${q.correct >= 0 ? "more" : "less"} than ${q.key === "spy" ? "the S&P 500 index fund" : "the money market"}`);
         msg = `<p class="msg ${allRight ? "ok" : ""}">${allRight ? "🎉 Correct! " : ""}Your plan is worth ${words.join(", and ")}.${qs[0] && qs[0].correct < 0 ? " Many professional investors don't beat the S&P 500 either — that's why lots of people invest in index funds." : ""}</p>`;
@@ -857,8 +920,8 @@
       <p>Subtract to find how much more your plan is worth than each choice. Round to the nearest cent. If your plan is worth <em>less</em>, your answer will be negative — use a minus sign (like <code>-125.40</code>).</p>
       ${rowsHtml}
       <div class="quiz-actions no-print">
-        ${allRight || show ? "" : '<button id="cmpCheck" class="btn primary" type="button">Check my comparisons</button>'}
-        ${!allRight && !show && (S.cmpTries || 0) >= 2 ? '<button id="cmpShow" class="btn ghost" type="button">Show me the correct answers</button><p class="warn-label">⚠️ <strong>Warning:</strong> If you click “Show me the correct answers,” every answer you haven’t gotten right yet will count as <strong>wrong</strong> on your grade.</p>' : ""}
+        ${allRight || show || S.locked ? "" : '<button id="cmpCheck" class="btn primary" type="button">Check my comparisons</button><span class="muted small">Checking never lowers your grade.</span>'}
+        ${!allRight && !show && !S.locked && (S.cmpTries || 0) >= 2 ? '<button id="cmpShow" class="btn ghost" type="button">Show me the correct answers</button><p class="warn-label">⚠️ <strong>Warning:</strong> If you click “Show me the correct answers,” every answer you haven’t gotten right yet will count as <strong>wrong</strong> on your grade.</p>' : ""}
       </div>${msg}`;
   }
 
@@ -1152,7 +1215,11 @@
     if (e.target.id === "cmpCheck") { S.cmpChecked = true; S.cmpJustChecked = true; S.cmpTries = (S.cmpTries || 0) + 1; save(); render(); }
     if (e.target.id === "cmpShow") { S.cmpShow = true; S.cmpChecked = true; save(); render(); }
   });
-  $("printBtn").addEventListener("click", () => { beforePrint(); setTimeout(() => window.print(), 50); });
+  const doPrint = () => { beforePrint(); setTimeout(() => window.print(), 50); };
+  $("printBtn").addEventListener("click", () => { if (S.locked) doPrint(); else $("printConfirm").hidden = false; });
+  $("printYes").addEventListener("click", () => { $("printConfirm").hidden = true; doPrint(); });
+  $("printNo").addEventListener("click", () => ($("printConfirm").hidden = true));
+  $("printConfirm").addEventListener("click", (e) => { if (e.target.id === "printConfirm") $("printConfirm").hidden = true; });
   document.querySelectorAll(".restart-btn").forEach((b) => b.addEventListener("click", () => {
     $("restartConfirm").hidden = false;
     $("restartNo").focus();
