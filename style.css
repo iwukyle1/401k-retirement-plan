@@ -324,3 +324,6 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .fut-quiz .ans { width: 150px; }
 .fut-quiz .msg { margin: 8px 0 0; }
 @media print { .future { break-inside: avoid; } .fut-chart .area, .key { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+.warn-label { flex-basis: 100%; margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff4d6; border: 2px solid #e0a400; color: #5c4300; font-size: .9rem; }
+@media print { .warn-label { display: none !important; } }

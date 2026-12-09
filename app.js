@@ -638,6 +638,7 @@
     $("barsWrap").hidden = !done;
     $("checkBtn").hidden = done;
     $("showAnswersBtn").hidden = done || (S.tries || 0) < 2;
+    $("showWarn").hidden = $("showAnswersBtn").hidden;
     $("quizBox").classList.toggle("done", done);
     if (S.justChecked) {
       const entries = [];
@@ -857,7 +858,7 @@
       ${rowsHtml}
       <div class="quiz-actions no-print">
         ${allRight || show ? "" : '<button id="cmpCheck" class="btn primary" type="button">Check my comparisons</button>'}
-        ${!allRight && !show && (S.cmpTries || 0) >= 2 ? '<button id="cmpShow" class="btn ghost" type="button">Show me the correct answers</button>' : ""}
+        ${!allRight && !show && (S.cmpTries || 0) >= 2 ? '<button id="cmpShow" class="btn ghost" type="button">Show me the correct answers</button><p class="warn-label">⚠️ <strong>Warning:</strong> If you click “Show me the correct answers,” every answer you haven’t gotten right yet will count as <strong>wrong</strong> on your grade.</p>' : ""}
       </div>${msg}`;
   }
 
