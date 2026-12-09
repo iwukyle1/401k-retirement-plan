@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="masthead">
@@ -39,6 +39,16 @@
       <input id="search" type="text" autocomplete="off" placeholder="Search for a company…" aria-label="Search for a company">
       <ul id="suggestions" class="suggestions" hidden></ul>
     </div>
+    <p class="ideas-toggle"><button id="ideasBtn" class="link-btn" type="button">Stuck? See example companies by size</button></p>
+    <div id="ideas" class="ideas" hidden>
+      <p class="muted small">A company's <strong>market cap</strong> is what the whole company is worth (the price of one share × the number of shares). Sizes below are what each company was worth on <span class="tradeDate"></span>. Click a company to see its price.</p>
+      <div class="ideas-grid">
+        <div class="idea-col"><h4><span class="cap cap-large">Large cap</span></h4><p class="muted small">Worth more than $10 billion. Big, well-known companies. Usually steadier.</p><div id="ideasLarge" class="idea-list"></div></div>
+        <div class="idea-col"><h4><span class="cap cap-mid">Mid cap</span></h4><p class="muted small">Worth $2 billion to $10 billion. Growing companies with some risk.</p><div id="ideasMid" class="idea-list"></div></div>
+        <div class="idea-col"><h4><span class="cap cap-small">Small cap</span></h4><p class="muted small">Worth less than $2 billion. Can grow fast, but riskier.</p><div id="ideasSmall" class="idea-list"></div></div>
+      </div>
+      <button id="ideasShuffle" class="btn small-btn" type="button" style="margin-left:0">Show different ideas</button>
+    </div>
     <div id="quote" class="quote" hidden></div>
     <p id="pickMsg" class="msg" hidden></p>
   </section>
@@ -56,9 +66,9 @@
     <h2>My portfolio</h2>
     <div class="table-scroll">
       <table class="portfolio">
-        <thead><tr><th>Company</th><th>Symbol</th><th class="num">Price per share</th><th class="num">Shares</th><th class="num">Cost</th><th></th></tr></thead>
+        <thead><tr><th>Company</th><th>Symbol</th><th>Size</th><th>Sector</th><th class="num">Price per share</th><th class="num">Shares</th><th class="num">Cost</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
-        <tfoot><tr><td colspan="4">Total spent on stocks</td><td class="num" id="totalCost"></td><td></td></tr></tfoot>
+        <tfoot><tr><td colspan="6">Total spent on stocks</td><td class="num" id="totalCost"></td><td></td></tr></tfoot>
       </table>
     </div>
     <p id="emptyNote" class="muted">You haven't picked any stocks yet.</p>
@@ -119,6 +129,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

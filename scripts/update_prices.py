@@ -30,6 +30,7 @@ DATA = os.path.join(ROOT, "data")
 CONFIG = json.load(open(os.path.join(DATA, "config.json")))
 COMPANIES = json.load(open(os.path.join(DATA, "companies.json")))
 OUT = os.path.join(DATA, "prices.json")
+META = os.path.join(DATA, "meta.json")  # sector + share count per company (refreshed monthly)
 MMF_FEE = 0.0025  # typical money market expense ratio (0.25%)
 
 
@@ -110,6 +111,42 @@ def summarize(sub, target, today):
     }
 
 
+def update_meta(tickers, last_price, today):
+    """Sector and an equivalent share count for each company, cached in data/meta.json."""
+    meta = {}
+    if os.path.exists(META):
+        try:
+            meta = json.load(open(META))
+        except Exception:
+            meta = {}
+    stale = [t for t in tickers
+             if t not in meta or (today - dt.date.fromisoformat(meta[t].get("checked", "2000-01-01"))).days > 30]
+    fetched = 0
+    for t in stale[:350]:
+        try:
+            info = yf.Ticker(t).info or {}
+        except Exception as e:
+            print("info failed", t, e)
+            time.sleep(5)
+            continue
+        cap = num(info.get("marketCap"))
+        price = num(info.get("currentPrice")) or num(info.get("regularMarketPrice")) or last_price.get(t)
+        entry = dict(meta.get(t, {}))
+        if info.get("sector"):
+            entry["sector"] = info["sector"]
+        if cap and price:
+            entry["shares"] = cap / price  # in units of the shares students buy
+        if entry:
+            entry["checked"] = today.isoformat()
+            meta[t] = entry
+            fetched += 1
+        time.sleep(0.4)
+    with open(META, "w") as fh:
+        json.dump(dict(sorted(meta.items())), fh, indent=0)
+    print(f"meta refreshed for {fetched} of {len(stale)} stale tickers")
+    return meta
+
+
 def money_market_growth(start, end, previous):
     url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3&cosd=" + (start - dt.timedelta(days=20)).isoformat()
     try:
@@ -152,15 +189,31 @@ def main():
         except Exception:
             pass
 
-    stocks, skipped = {}, []
+    summaries = {}
+    skipped = []
     for c in COMPANIES:
         t = c["ticker"]
         s = summarize(frames[t], target, today) if t in frames else None
         if s:
-            stocks[t] = {"n": c["name"], "a": c.get("aka", ""), "p0": s["p0"], "f": s["f"],
-                         "p1": s["p1"], "sp": s["sp"]}
+            summaries[t] = s
         else:
             skipped.append(t)
+    meta = update_meta(list(summaries), {t: s["p1"] for t, s in summaries.items()}, today)
+
+    stocks = {}
+    for c in COMPANIES:
+        t = c["ticker"]
+        if t not in summaries:
+            continue
+        s = summaries[t]
+        m = meta.get(t, {})
+        entry = {"n": c["name"], "a": c.get("aka", ""), "p0": s["p0"], "f": s["f"],
+                 "p1": s["p1"], "sp": s["sp"], "sec": m.get("sector", "")}
+        if m.get("shares"):
+            # value of the whole company (billions of $): today, and about what it was on the start date
+            entry["c1"] = round(m["shares"] * s["p1"] / 1e9, 2)
+            entry["c0"] = round(m["shares"] * s["p0"] / s["f"] / 1e9, 2)
+        stocks[t] = entry
     spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
     if not spy or len(stocks) < 50:
         raise SystemExit(f"Too little data downloaded ({len(stocks)} stocks); keeping old prices.json")

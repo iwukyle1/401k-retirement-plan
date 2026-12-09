@@ -31,6 +31,50 @@
   const remainingC = () => budgetC() - spentC();
   const owned = (t) => S.picks.find((p) => p.t === t);
 
+  // ---------- size (market cap) + sector ----------
+  function capOf(t) {
+    const s = D.stocks[t];
+    if (!s || s.c0 == null) return null;
+    return s.c0 >= 10 ? "large" : s.c0 >= 2 ? "mid" : "small";
+  }
+  const CAP_NAME = { large: "Large cap", mid: "Mid cap", small: "Small cap" };
+  const capPill = (t) => { const c = capOf(t); return c ? `<span class="cap cap-${c}">${CAP_NAME[c]}</span>` : `<span class="muted">—</span>`; };
+  const sectorOf = (t) => (D.stocks[t] && D.stocks[t].sec) || "";
+  function capWords(t) {
+    const s = D.stocks[t];
+    if (!s || s.c0 == null) return "";
+    const v = s.c0 >= 1 ? `$${s.c0 >= 100 ? Math.round(s.c0).toLocaleString("en-US") : s.c0.toFixed(1)} billion` : `$${Math.round(s.c0 * 1000)} million`;
+    return `${CAP_NAME[capOf(t)]} — the whole company was worth about ${v}`;
+  }
+
+  // ---------- ideas for students who are stuck ----------
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  function pickIdeas(cap, howMany) {
+    // spread the ideas across different sectors
+    const bySector = {};
+    shuffle(Object.keys(D.stocks).filter((t) => capOf(t) === cap && !owned(t))).forEach((t) => {
+      const k = sectorOf(t) || "Other";
+      (bySector[k] = bySector[k] || []).push(t);
+    });
+    const groups = shuffle(Object.values(bySector));
+    const out = [];
+    while (out.length < howMany && groups.some((g) => g.length)) {
+      for (const g of groups) { if (g.length && out.length < howMany) out.push(g.shift()); }
+    }
+    return out;
+  }
+  function renderIdeas() {
+    [["large", "ideasLarge"], ["mid", "ideasMid"], ["small", "ideasSmall"]].forEach(([cap, id]) => {
+      const list = pickIdeas(cap, 8);
+      $(id).innerHTML = list.length
+        ? list.map((t) => `<button type="button" class="idea" data-t="${esc(t)}"><b>${esc(D.stocks[t].n)}</b><span>${esc(sectorOf(t))} · ${money(D.stocks[t].p0)}</span></button>`).join("")
+        : `<p class="muted small">None to show.</p>`;
+    });
+  }
+
   // ---------- search ----------
   function search(q) {
     q = q.trim().toLowerCase();
@@ -56,7 +100,7 @@
     activeIdx = res.length ? 0 : -1;
     if (!q.trim()) { box.hidden = true; return; }
     if (!res.length) {
-      box.innerHTML = `<li class="none">No match. Try a different spelling, or pick another company.</li>`;
+      box.innerHTML = `<li class="none">No match. Try a different spelling, or click "Stuck? See example companies" below.</li>`;
     } else {
       box.innerHTML = res.map((c, i) =>
         `<li data-t="${esc(c.t)}" class="${i === 0 ? "active" : ""}"><span>${esc(c.n)}${c.a ? ` <span class="sym">(${esc(c.a)})</span>` : ""}</span><span class="sym">${esc(c.t)}${owned(c.t) ? " · owned" : ""}</span></li>`).join("");
@@ -92,6 +136,8 @@
       disabled = true; note = `You only have ${money(remain / 100)} left, so you can't afford one share of this company. Pick a different one.`;
     }
     q.innerHTML = `<div><div class="qname">${esc(s.n)} <span class="muted">(${esc(selected)})</span></div>
+      ${capOf(selected) || sectorOf(selected) ? `<div class="tags">${capOf(selected) ? capPill(selected) : ""}${sectorOf(selected) ? `<span class="sector">${esc(sectorOf(selected))}</span>` : ""}</div>` : ""}
+      ${capWords(selected) ? `<div class="muted small">${esc(capWords(selected))}</div>` : ""}
       <div class="muted small">Price of 1 share at the close on ${fmtDate(S.tradeDate)}</div>
       <div class="qprice">${money(price)}</div></div>
       <button class="btn primary" id="buyBtn" ${disabled ? "disabled" : ""}>${label}</button>
@@ -107,7 +153,7 @@
     else S.picks.push({ t, n: D.stocks[t].n, p0: D.stocks[t].p0, shares: 1 });
     save();
     flash($("pickMsg"), have ? `Bought 1 more share of ${D.stocks[t].n}.` : `Added ${D.stocks[t].n} to your portfolio.`, "ok");
-    if (!have) { $("search").value = ""; selected = null; $("search").focus(); }
+    if (!have) { $("search").value = ""; selected = null; if ($("ideas").hidden) $("search").focus(); else renderIdeas(); }
     render();
   }
 
@@ -128,7 +174,7 @@
         ? `<span class="shares"><button class="step-btn" data-act="minus" data-i="${i}" ${p.shares <= 1 ? "disabled" : ""} aria-label="One fewer share">−</button><b>${p.shares}</b><button class="step-btn" data-act="plus" data-i="${i}" ${canAdd ? "" : "disabled"} aria-label="One more share">+</button></span>`
         : `<b>${p.shares}</b>`;
       const canRemove = S.phase === "pick" || S.picks.length > D.min_stocks;
-      return `<tr><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td class="num">${money(p.p0)}</td><td class="num">${sharesCell}</td>
+      return `<tr><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td>${capPill(p.t)}</td><td class="sector-cell">${esc(sectorOf(p.t)) || '<span class="muted">—</span>'}</td><td class="num">${money(p.p0)}</td><td class="num">${sharesCell}</td>
         <td class="num">${money(p.p0 * p.shares)}</td>
         <td>${canRemove ? `<button class="remove" data-act="remove" data-i="${i}">Remove</button>` : ""}</td></tr>`;
     }).join("");
@@ -280,6 +326,8 @@
     $("pickTitle").textContent = phase === "pick" ? "Step 1: Pick your stocks" : "Add more stocks";
     const full = S.picks.length >= D.max_stocks && phase === "pick";
     $("search").disabled = full;
+    $("ideasBtn").parentElement.hidden = full;
+    if (full) $("ideas").hidden = true;
     $("search").placeholder = full ? `You have ${D.max_stocks} stocks — that's the maximum` : "Search for a company…";
 
     if (phase !== "results") { renderBudget(); renderPortfolio(); renderQuote(); }
@@ -310,6 +358,19 @@
   });
   $("search").addEventListener("blur", () => setTimeout(() => ($("suggestions").hidden = true), 150));
 
+  $("ideasBtn").addEventListener("click", () => {
+    const open = $("ideas").hidden;
+    $("ideas").hidden = !open;
+    $("ideasBtn").textContent = open ? "Hide example companies" : "Stuck? See example companies by size";
+    if (open) renderIdeas();
+  });
+  $("ideasShuffle").addEventListener("click", renderIdeas);
+  $("ideas").addEventListener("click", (e) => {
+    const b = e.target.closest("button.idea");
+    if (!b) return;
+    choose(b.dataset.t);
+    $("quote").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
   $("choiceMore").addEventListener("click", () => {
     S.moreStocks = true; save(); render();
     $("search").focus();
