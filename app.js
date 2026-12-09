@@ -1,0 +1,344 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = "qls-401k-v1";
+  const money = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const cents = (n) => Math.round(n * 100);
+  const shareFmt = (n) => (Number.isInteger(n) ? String(n) : n.toLocaleString("en-US", { maximumFractionDigits: 3 }));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function fmtDate(iso, withWeekday) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const opts = { year: "numeric", month: "long", day: "numeric" };
+    if (withWeekday) opts.weekday = "long";
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", opts);
+  }
+
+  let D = null; // price data
+  let S = null; // student state
+  let list = []; // searchable companies
+  let selected = null; // ticker currently shown in the quote box
+  let activeIdx = -1;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+
+  function fresh() {
+    return { v: 1, name: "", startDate: D.start_date, tradeDate: D.trade_date, budget: D.budget, phase: "pick", picks: [], mmf: false };
+  }
+
+  const budgetC = () => cents(S.budget);
+  const spentC = () => S.picks.reduce((a, p) => a + cents(p.p0) * p.shares, 0);
+  const remainingC = () => budgetC() - spentC();
+  const owned = (t) => S.picks.find((p) => p.t === t);
+
+  // ---------- search ----------
+  function search(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [];
+    const out = [];
+    for (const c of list) {
+      let score = -1;
+      if (c.t.toLowerCase() === q) score = 0;
+      else if (c.nl.startsWith(q)) score = 1;
+      else if (c.t.toLowerCase().startsWith(q)) score = 2;
+      else if (c.nl.includes(q)) score = 3;
+      else if (c.al.includes(q)) score = 4;
+      if (score >= 0) out.push([score, c]);
+    }
+    out.sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n));
+    return out.slice(0, 8).map((x) => x[1]);
+  }
+
+  function showSuggestions() {
+    const box = $("suggestions");
+    const q = $("search").value;
+    const res = search(q);
+    activeIdx = res.length ? 0 : -1;
+    if (!q.trim()) { box.hidden = true; return; }
+    if (!res.length) {
+      box.innerHTML = `<li class="none">No match. Try a different spelling, or pick another company.</li>`;
+    } else {
+      box.innerHTML = res.map((c, i) =>
+        `<li data-t="${esc(c.t)}" class="${i === 0 ? "active" : ""}"><span>${esc(c.n)}${c.a ? ` <span class="sym">(${esc(c.a)})</span>` : ""}</span><span class="sym">${esc(c.t)}${owned(c.t) ? " · owned" : ""}</span></li>`).join("");
+    }
+    box.hidden = false;
+  }
+
+  function choose(t) {
+    selected = t;
+    $("suggestions").hidden = true;
+    $("search").value = D.stocks[t].n;
+    renderQuote();
+  }
+
+  function renderQuote() {
+    const q = $("quote");
+    if (!selected || S.phase === "results") { q.hidden = true; return; }
+    const s = D.stocks[selected];
+    const have = owned(selected);
+    const price = have ? have.p0 : s.p0;
+    const remain = remainingC();
+    let note = "";
+    let disabled = false;
+    let label = `Buy 1 share`;
+    if (have && S.phase === "pick") {
+      disabled = true; note = "You already own this one. After you finish picking, you can buy more shares.";
+    } else if (have) {
+      label = "Buy 1 more share";
+      if (cents(price) > remain) { disabled = true; note = `You only have ${money(remain / 100)} left, so you can't afford another share.`; }
+    } else if (S.picks.length >= D.max_stocks) {
+      disabled = true; note = `You already have ${D.max_stocks} stocks, which is the maximum. You can buy more shares of the ones you own.`;
+    } else if (cents(price) > remain) {
+      disabled = true; note = `You only have ${money(remain / 100)} left, so you can't afford one share of this company. Pick a different one.`;
+    }
+    q.innerHTML = `<div><div class="qname">${esc(s.n)} <span class="muted">(${esc(selected)})</span></div>
+      <div class="muted small">Price of 1 share at the close on ${fmtDate(S.tradeDate)}</div>
+      <div class="qprice">${money(price)}</div></div>
+      <button class="btn primary" id="buyBtn" ${disabled ? "disabled" : ""}>${label}</button>
+      ${note ? `<p class="msg" style="flex-basis:100%;margin:0">${esc(note)}</p>` : ""}`;
+    q.hidden = false;
+    const b = $("buyBtn");
+    if (b && !disabled) b.onclick = () => buy(selected);
+  }
+
+  function buy(t) {
+    const have = owned(t);
+    if (have) have.shares += 1;
+    else S.picks.push({ t, n: D.stocks[t].n, p0: D.stocks[t].p0, shares: 1 });
+    save();
+    flash($("pickMsg"), have ? `Bought 1 more share of ${D.stocks[t].n}.` : `Added ${D.stocks[t].n} to your portfolio.`, "ok");
+    if (!have) { $("search").value = ""; selected = null; $("search").focus(); }
+    render();
+  }
+
+  function flash(el, text, kind) {
+    el.textContent = text;
+    el.className = "msg" + (kind ? " " + kind : "");
+    el.hidden = false;
+  }
+
+  // ---------- portfolio ----------
+  function renderPortfolio() {
+    const tb = $("rows");
+    const adjusting = S.phase === "adjust";
+    const remain = remainingC();
+    tb.innerHTML = S.picks.map((p, i) => {
+      const canAdd = adjusting && cents(p.p0) <= remain;
+      const sharesCell = adjusting
+        ? `<span class="shares"><button class="step-btn" data-act="minus" data-i="${i}" ${p.shares <= 1 ? "disabled" : ""} aria-label="One fewer share">−</button><b>${p.shares}</b><button class="step-btn" data-act="plus" data-i="${i}" ${canAdd ? "" : "disabled"} aria-label="One more share">+</button></span>`
+        : `<b>${p.shares}</b>`;
+      const canRemove = S.phase === "pick" || S.picks.length > D.min_stocks;
+      return `<tr><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td class="num">${money(p.p0)}</td><td class="num">${sharesCell}</td>
+        <td class="num">${money(p.p0 * p.shares)}</td>
+        <td>${canRemove ? `<button class="remove" data-act="remove" data-i="${i}">Remove</button>` : ""}</td></tr>`;
+    }).join("");
+    $("totalCost").textContent = money(spentC() / 100);
+    $("emptyNote").hidden = S.picks.length > 0;
+    const n = S.picks.length;
+    const done = $("donePicking");
+    done.hidden = S.phase !== "pick";
+    done.disabled = n < D.min_stocks;
+    done.textContent = n < D.min_stocks
+      ? `Pick at least ${D.min_stocks - n} more stock${D.min_stocks - n === 1 ? "" : "s"}`
+      : "I'm done picking my stocks";
+  }
+
+  $("rows").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    const p = S.picks[i];
+    if (b.dataset.act === "plus" && cents(p.p0) <= remainingC()) p.shares += 1;
+    if (b.dataset.act === "minus" && p.shares > 1) p.shares -= 1;
+    if (b.dataset.act === "remove") S.picks.splice(i, 1);
+    save();
+    render();
+  });
+
+  // ---------- budget + steps ----------
+  function renderBudget() {
+    const spent = spentC(), remain = remainingC();
+    $("spent").textContent = money(spent / 100);
+    $("remaining").textContent = money(remain / 100);
+    $("remaining").className = "amt " + (remain < 0 ? "bad" : "good");
+    $("count").textContent = `${S.picks.length} / ${D.max_stocks}`;
+    $("meterFill").style.width = Math.min(100, (spent / budgetC()) * 100) + "%";
+  }
+
+  function renderAdjust() {
+    const remain = remainingC();
+    $("leftText").textContent = money(remain / 100);
+    $("mmfToggle").checked = !!S.mmf;
+    const affordable = S.picks.filter((p) => cents(p.p0) <= remain).map((p) => p.n);
+    const msg = $("adjustMsg");
+    if (affordable.length) {
+      flash(msg, `Tip: you still have enough money to buy another share of ${affordable.slice(0, 4).join(", ")}${affordable.length > 4 ? ", and more" : ""}.`);
+    } else if (S.picks.length < D.max_stocks) {
+      flash(msg, `You can't afford another share of the stocks you own. You could search for a cheaper company to add (you have ${S.picks.length} of ${D.max_stocks}), or put the rest in the money market.`);
+    } else {
+      flash(msg, "You can't afford any more shares. Decide what to do with your leftover money, then click the button below.", "ok");
+    }
+  }
+
+  // ---------- results ----------
+  function renderResults() {
+    const rows = [];
+    let cost = 0, value = 0, anySplit = false;
+    for (const p of S.picks) {
+      const s = D.stocks[p.t];
+      const f = s ? s.f : 1;
+      const p1 = s ? s.p1 : p.p0;
+      const c = p.p0 * p.shares;
+      const nowShares = p.shares * f;
+      const v = nowShares * p1;
+      if (f !== 1) anySplit = true;
+      cost += c; value += v;
+      rows.push({ p, c, nowShares, p1, v, f, pct: (v - c) / c * 100 });
+    }
+    const leftover = remainingC() / 100;
+    const mmfGrowth = (D.money_market && D.money_market.growth) || 1;
+    const leftoverNow = S.mmf ? leftover * mmfGrowth : leftover;
+    const total = value + leftoverNow;
+    const gain = total - S.budget;
+
+    $("asOf").textContent = fmtDate(D.as_of);
+    $("studentLine").textContent = (S.name ? S.name + " · " : "") + `Bought at the close on ${fmtDate(S.tradeDate)} · Valued at the close on ${fmtDate(D.as_of)}`;
+    $("rInvested").textContent = money(S.budget);
+    $("rNow").textContent = money(total);
+    $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(1)}%)`;
+    $("rGain").className = "amt " + (gain >= 0 ? "good" : "bad");
+
+    const signed = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : "−"}${money(Math.abs(n))}</span>`;
+    const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
+    $("resultRows").innerHTML = rows.map((r) => `<tr>
+      <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
+      <td class="num">${r.p.shares}</td><td class="num">${money(r.p.p0)}</td><td class="num">${money(r.c)}</td>
+      <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">*</span>' : ""}</td>
+      <td class="num">${money(r.p1)}</td><td class="num"><b>${money(r.v)}</b></td>
+      <td class="num">${signed(r.v - r.c)}</td><td class="num">${pctCell(r.pct)}</td></tr>`).join("");
+
+    let foot = `<tr><td>Stocks total</td><td></td><td></td><td class="num">${money(cost)}</td><td></td><td></td><td class="num">${money(value)}</td><td class="num">${signed(value - cost)}</td><td class="num">${pctCell((value - cost) / cost * 100)}</td></tr>`;
+    if (leftover > 0) {
+      foot += S.mmf
+        ? `<tr class="sub"><td>High-yield money market</td><td></td><td></td><td class="num">${money(leftover)}</td><td></td><td></td><td class="num">${money(leftoverNow)}</td><td class="num">${signed(leftoverNow - leftover)}</td><td class="num">${pctCell((mmfGrowth - 1) * 100)}</td></tr>`
+        : `<tr class="sub"><td>Cash not invested</td><td></td><td></td><td class="num">${money(leftover)}</td><td></td><td></td><td class="num">${money(leftover)}</td><td class="num">${signed(0)}</td><td class="num">${pctCell(0)}</td></tr>`;
+    }
+    foot += `<tr><td>Total 401k</td><td></td><td></td><td class="num">${money(S.budget)}</td><td></td><td></td><td class="num">${money(total)}</td><td class="num">${signed(gain)}</td><td class="num">${pctCell(gain / S.budget * 100)}</td></tr>`;
+    $("resultFoot").innerHTML = foot;
+    $("splitNote").hidden = !anySplit;
+
+    // bar chart of % change
+    const sorted = [...rows].sort((a, b) => b.pct - a.pct);
+    const lo = Math.min(0, ...sorted.map((r) => r.pct));
+    const hi = Math.max(0, ...sorted.map((r) => r.pct));
+    const span = hi - lo || 1;
+    const zero = (-lo / span) * 100;
+    $("bars").innerHTML = sorted.map((r) => {
+      const w = (Math.abs(r.pct) / span) * 100;
+      const left = r.pct >= 0 ? zero : zero - w;
+      return `<div class="bar-row"><span>${esc(r.p.n)}</span>
+        <div class="bar-track"><div class="bar ${r.pct >= 0 ? "up" : "down"}" style="left:${left}%;width:${w}%"></div><div class="bar-zero" style="left:${zero}%"></div></div>
+        <span class="bar-pct ${r.pct >= 0 ? "good" : "bad"}">${r.pct >= 0 ? "+" : ""}${r.pct.toFixed(0)}%</span></div>`;
+    }).join("");
+
+    // comparisons
+    const cmp = [[`Your plan`, total, "The stocks you picked" + (leftover > 0 ? (S.mmf ? " plus the money market" : " plus your leftover cash") : ""), true]];
+    if (D.spy) cmp.push([`S&P 500 index fund`, S.budget / D.spy.p0 * D.spy.f * D.spy.p1, `If you had put all ${money(S.budget)} in a fund that owns the 500 biggest U.S. companies (SPY)`]);
+    if (D.money_market) cmp.push([`All in a money market`, S.budget * mmfGrowth, `If you had put all ${money(S.budget)} in a high-yield money market account`]);
+    cmp.push([`Kept it as cash`, S.budget, "If you had not invested at all"]);
+    $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
+      `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
+  }
+
+  // ---------- master render ----------
+  function render() {
+    const phase = S.phase;
+    $("startDate").textContent = fmtDate(S.startDate, true);
+    document.querySelectorAll(".tradeDate").forEach((el) => (el.textContent = fmtDate(S.tradeDate)));
+    document.querySelectorAll(".budgetAmt").forEach((el) => (el.textContent = money(S.budget).replace(".00", "")));
+    $("budgetText").textContent = money(S.budget).replace(".00", "");
+    document.querySelectorAll(".minS").forEach((el) => (el.textContent = D.min_stocks));
+    document.querySelectorAll(".maxS").forEach((el) => (el.textContent = D.max_stocks));
+    $("studentName").value = S.name || "";
+
+    $("intro").hidden = false;
+    $("budgetBar").hidden = phase === "results";
+    $("pickStep").hidden = phase === "results";
+    $("portfolioStep").hidden = phase === "results";
+    $("adjustStep").hidden = phase !== "adjust";
+    $("results").hidden = phase !== "results";
+
+    $("pickTitle").textContent = phase === "pick" ? "Step 1: Pick your stocks" : "Add more stocks";
+    const full = S.picks.length >= D.max_stocks && phase === "pick";
+    $("search").disabled = full;
+    $("search").placeholder = full ? `You have ${D.max_stocks} stocks — that's the maximum` : "Search for a company…";
+
+    if (phase !== "results") { renderBudget(); renderPortfolio(); renderQuote(); }
+    if (phase === "adjust") renderAdjust();
+    if (phase === "results") renderResults();
+  }
+
+  // ---------- events ----------
+  $("search").addEventListener("input", () => { selected = null; $("quote").hidden = true; showSuggestions(); });
+  $("search").addEventListener("keydown", (e) => {
+    const items = [...$("suggestions").querySelectorAll("li[data-t]")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!items.length) return;
+      e.preventDefault();
+      activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items.forEach((li, i) => li.classList.toggle("active", i === activeIdx));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (!$("suggestions").hidden && items[activeIdx]) choose(items[activeIdx].dataset.t);
+      else if (selected && $("buyBtn") && !$("buyBtn").disabled) buy(selected);
+    } else if (e.key === "Escape") {
+      $("suggestions").hidden = true;
+    }
+  });
+  $("suggestions").addEventListener("mousedown", (e) => {
+    const li = e.target.closest("li[data-t]");
+    if (li) { e.preventDefault(); choose(li.dataset.t); }
+  });
+  $("search").addEventListener("blur", () => setTimeout(() => ($("suggestions").hidden = true), 150));
+
+  $("studentName").addEventListener("input", (e) => { S.name = e.target.value; save(); });
+  $("donePicking").addEventListener("click", () => {
+    if (S.picks.length < D.min_stocks) return;
+    S.phase = "adjust"; save(); render();
+    $("adjustStep").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("mmfToggle").addEventListener("change", (e) => { S.mmf = e.target.checked; save(); });
+  $("reveal").addEventListener("click", () => {
+    if (S.picks.length < D.min_stocks) return;
+    S.phase = "results"; save(); render();
+    window.scrollTo({ top: $("results").offsetTop - 10, behavior: "smooth" });
+  });
+  $("printBtn").addEventListener("click", () => window.print());
+  $("restart").addEventListener("click", () => { $("restartConfirm").hidden = false; $("restartConfirm").scrollIntoView({ block: "center" }); });
+  $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
+  $("restartYes").addEventListener("click", () => {
+    const name = S.name;
+    S = fresh(); S.name = name; selected = null; save();
+    $("restartConfirm").hidden = true; $("search").value = "";
+    render(); window.scrollTo({ top: 0 });
+  });
+
+  // ---------- start ----------
+  fetch("data/prices.json", { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((data) => {
+      D = data;
+      list = Object.entries(D.stocks).map(([t, s]) => ({ t, n: s.n, a: s.a, nl: s.n.toLowerCase(), al: (s.a || "").toLowerCase() }));
+      const saved = load();
+      S = saved && saved.v === 1 && Array.isArray(saved.picks) ? saved : fresh();
+      $("loading").hidden = true;
+      const mm = D.money_market;
+      $("dataNote").innerHTML = `Stock prices are closing prices from Yahoo Finance, last updated ${fmtDate(D.as_of)}. Share counts include stock splits; dividends are not included. ` +
+        (mm && mm.source ? `Money market growth is estimated from the ${esc(mm.source)}. ` : "") +
+        `For classroom learning only — not investment advice.`;
+      render();
+    })
+    .catch(() => {
+      $("loading").innerHTML = "Stock prices haven't loaded yet. If this site was just set up, the price update may still be running — try again in a few minutes.";
+    });
+})();
