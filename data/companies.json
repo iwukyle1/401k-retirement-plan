@@ -311,5 +311,15 @@
 {"ticker": "SCVL", "name": "Shoe Carnival", "aka": ""},
 {"ticker": "KTB", "name": "Kontoor Brands", "aka": "Wrangler, Lee jeans"},
 {"ticker": "WWW", "name": "Wolverine World Wide", "aka": "Merrell, Saucony"},
-{"ticker": "UPWK", "name": "Upwork", "aka": ""}
+{"ticker": "UPWK", "name": "Upwork", "aka": ""},
+{"ticker": "SHW", "name": "Sherwin-Williams", "aka": "paint"},
+{"ticker": "LIN", "name": "Linde", "aka": "industrial gases"},
+{"ticker": "NEM", "name": "Newmont", "aka": "gold mining"},
+{"ticker": "FCX", "name": "Freeport-McMoRan", "aka": "copper mining"},
+{"ticker": "NUE", "name": "Nucor", "aka": "steel"},
+{"ticker": "DOW", "name": "Dow", "aka": "chemicals, plastics"},
+{"ticker": "PLD", "name": "Prologis", "aka": "warehouses"},
+{"ticker": "AMT", "name": "American Tower", "aka": "cell phone towers"},
+{"ticker": "PSA", "name": "Public Storage", "aka": "storage units"},
+{"ticker": "EQIX", "name": "Equinix", "aka": "data centers"}
 ]

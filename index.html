@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="masthead">
@@ -59,6 +59,18 @@
     <div class="actions" style="margin-top:12px">
       <button id="choiceMore" class="btn">Buy more stocks <span class="muted">(up to <span class="maxS">15</span>)</span></button>
       <button id="choiceShares" class="btn primary">Buy more shares of my stocks</button>
+    </div>
+  </section>
+
+  <section id="reviewStep" class="card highlight" hidden>
+    <h2>Before you move on: check your sectors</h2>
+    <p>A <strong>sector</strong> is a part of the economy, like technology, health care or energy. Spreading your money across different sectors is called <strong>diversification</strong>. If one sector has a bad year, stocks in other sectors can help balance it out.</p>
+    <div id="sectorsHave" class="sector-summary"></div>
+    <div id="sectorsMissed"></div>
+    <p class="review-question"><strong>Would you like to change any of your stocks?</strong></p>
+    <div class="actions" style="margin-top:8px">
+      <button id="reviewYes" class="btn">Yes, let me change my stocks</button>
+      <button id="reviewNo" class="btn primary">No, keep my stocks and continue</button>
     </div>
   </section>
 
@@ -150,10 +162,10 @@
 
 <footer class="footer">
   <div class="wrap">
-    <p class="credit">This site was created by <strong>Kyle Stern</strong> for Transitional Math QLS at Argo Community High School.</p>
+    <p class="credit">This site was created by <strong>Kyle Stern</strong>.</p>
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -173,7 +173,7 @@
       const sharesCell = adjusting
         ? `<span class="shares"><button class="step-btn" data-act="minus" data-i="${i}" ${p.shares <= 1 ? "disabled" : ""} aria-label="One fewer share">−</button><b>${p.shares}</b><button class="step-btn" data-act="plus" data-i="${i}" ${canAdd ? "" : "disabled"} aria-label="One more share">+</button></span>`
         : `<b>${p.shares}</b>`;
-      const canRemove = S.phase === "pick" || S.picks.length > D.min_stocks;
+      const canRemove = S.phase === "pick" || (S.phase === "adjust" && S.picks.length > D.min_stocks);
       return `<tr><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td>${capPill(p.t)}</td><td class="sector-cell">${esc(sectorOf(p.t)) || '<span class="muted">—</span>'}</td><td class="num">${money(p.p0)}</td><td class="num">${sharesCell}</td>
         <td class="num">${money(p.p0 * p.shares)}</td>
         <td>${canRemove ? `<button class="remove" data-act="remove" data-i="${i}">Remove</button>` : ""}</td></tr>`;
@@ -186,7 +186,7 @@
     done.disabled = n < D.min_stocks;
     done.textContent = n < D.min_stocks
       ? `Pick at least ${D.min_stocks - n} more stock${D.min_stocks - n === 1 ? "" : "s"}`
-      : "I'm done adding stocks — now buy more shares";
+      : "I'm done picking my stocks";
   }
 
   $("rows").addEventListener("click", (e) => {
@@ -252,6 +252,47 @@
       ` The split itself didn't change what your investment was worth — it just ${r.f >= 1 ? "cut it into more, cheaper shares" : "combined it into fewer, more expensive shares"}.` +
       ` Your ${money(r.c)} bought what is now ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"}, so you really paid ${money(priceThenAdj)} for each of today's shares.` +
       ` <strong>Today: ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"} × ${money(r.p1)} = ${money(r.v)}</strong>.`;
+  }
+
+  // ---------- sector review ----------
+  const SECTOR_INFO = {
+    "Technology": "computers, phones, software and chips",
+    "Communication Services": "social media, TV, movies, video games and phone service",
+    "Consumer Cyclical": "things people buy when they have extra money: cars, clothes, restaurants, travel",
+    "Consumer Defensive": "things people buy no matter what: food, drinks, soap, groceries",
+    "Healthcare": "medicine, hospitals, health insurance and medical devices",
+    "Financial Services": "banks, credit cards, insurance and investing",
+    "Industrials": "airplanes, machines, trucks, trains and shipping",
+    "Energy": "oil, gas and fuel",
+    "Utilities": "electricity, gas and water for homes",
+    "Real Estate": "buildings, warehouses, cell towers and storage",
+    "Basic Materials": "raw materials like steel, paint, chemicals, gold and copper",
+  };
+  function renderReview() {
+    const allSectors = [...new Set(Object.values(D.stocks).map((s) => s.sec).filter(Boolean))].sort();
+    const mine = {};
+    S.picks.forEach((p) => { const s = sectorOf(p.t); if (s) (mine[s] = mine[s] || []).push(p.n); });
+    const missed = allSectors.filter((s) => !mine[s]);
+    $("sectorsHave").innerHTML = `<p><strong>Your stocks cover ${Object.keys(mine).length} of ${allSectors.length} sectors:</strong></p>` +
+      `<div class="sector-chips">${Object.entries(mine).sort((x, y) => y[1].length - x[1].length).map(([s, names]) =>
+        `<span class="chip have" title="${esc(names.join(", "))}">✓ ${esc(s)} <b>${names.length}</b></span>`).join("")}</div>`;
+    if (!missed.length) {
+      $("sectorsMissed").innerHTML = `<p class="msg ok">🎉 You have at least one stock in every sector. That's very diversified!</p>`;
+      return;
+    }
+    const remain = remainingC();
+    $("sectorsMissed").innerHTML = `<p><strong>Sectors you don't have yet (${missed.length}):</strong> here are some companies in each one. Click a company to see its price.</p>` +
+      `<div class="missed-grid">${missed.map((sec) => {
+        let pool = shuffle(Object.keys(D.stocks).filter((t) => D.stocks[t].sec === sec && !owned(t)));
+        // show a mix of sizes, and favor ones the student could afford with what's left
+        const pick = [];
+        ["large", "mid", "small"].forEach((cap) => { const t = pool.find((x) => capOf(x) === cap && !pick.includes(x)); if (t) pick.push(t); });
+        pool.sort((x, y) => (cents(D.stocks[x].p0) <= remain ? 0 : 1) - (cents(D.stocks[y].p0) <= remain ? 0 : 1));
+        for (const t of pool) { if (pick.length >= 4) break; if (!pick.includes(t)) pick.push(t); }
+        return `<div class="missed-sector"><h4>${esc(sec)}</h4><p class="muted small">${esc(SECTOR_INFO[sec] || "")}</p>` +
+          pick.map((t) => `<button type="button" class="idea" data-t="${esc(t)}"><b>${esc(D.stocks[t].n)}</b><span>${capOf(t) ? CAP_NAME[capOf(t)] + " · " : ""}${money(D.stocks[t].p0)}</span></button>`).join("") +
+          `</div>`;
+      }).join("")}</div>`;
   }
 
   // ---------- gain / loss practice ----------
@@ -403,7 +444,9 @@
 
     $("intro").hidden = false;
     $("budgetBar").hidden = phase === "results";
-    $("pickStep").hidden = phase === "results";
+    $("pickStep").hidden = phase === "results" || phase === "review";
+    $("reviewStep").hidden = phase !== "review";
+    if (phase === "review") renderReview();
     $("portfolioStep").hidden = phase === "results";
     $("adjustStep").hidden = phase !== "adjust";
     $("results").hidden = phase !== "results";
@@ -466,6 +509,21 @@
     choose(b.dataset.t);
     $("quote").scrollIntoView({ behavior: "smooth", block: "center" });
   });
+  function changeStocks(t) {
+    S.phase = "pick"; S.moreStocks = true; save(); render();
+    if (t) choose(t);
+    $("pickStep").scrollIntoView({ behavior: "smooth", block: "start" });
+    flash($("pickMsg"), `To swap a stock, click Remove next to it in your portfolio, then add a new one. You can have up to ${D.max_stocks} stocks. Click "I'm done picking my stocks" when you're finished.`);
+  }
+  $("reviewYes").addEventListener("click", () => changeStocks(null));
+  $("reviewNo").addEventListener("click", () => {
+    S.phase = "adjust"; save(); render();
+    $("adjustStep").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("sectorsMissed").addEventListener("click", (e) => {
+    const b = e.target.closest("button.idea");
+    if (b) changeStocks(b.dataset.t);
+  });
   $("choiceMore").addEventListener("click", () => {
     S.moreStocks = true; save(); render();
     $("search").focus();
@@ -474,8 +532,8 @@
   $("choiceShares").addEventListener("click", () => $("donePicking").click());
   $("donePicking").addEventListener("click", () => {
     if (S.picks.length < D.min_stocks) return;
-    S.phase = "adjust"; save(); render();
-    $("adjustStep").scrollIntoView({ behavior: "smooth", block: "start" });
+    S.phase = "review"; save(); render();
+    $("reviewStep").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("mmfToggle").addEventListener("change", (e) => { S.mmf = e.target.checked; save(); });
   $("reveal").addEventListener("click", () => {
