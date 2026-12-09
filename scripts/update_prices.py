@@ -111,7 +111,24 @@ def summarize(sub, target, today):
     }
 
 
-def update_meta(tickers, last_price, today):
+def shares_near(t, target):
+    """Shares outstanding around the start date (from Yahoo's share-count history)."""
+    try:
+        ser = yf.Ticker(t).get_shares_full(start=(target - dt.timedelta(days=120)).isoformat(),
+                                           end=(target + dt.timedelta(days=120)).isoformat())
+    except Exception as e:
+        print("shares history failed", t, e)
+        return None
+    if ser is None or len(ser) == 0:
+        return None
+    ser = ser.dropna()
+    ser = ser[ser > 0]
+    if len(ser) == 0:
+        return None
+    return float(ser.median())
+
+
+def update_meta(tickers, last_price, today, target=None):
     """Sector and an equivalent share count for each company, cached in data/meta.json."""
     meta = {}
     if os.path.exists(META):
@@ -119,8 +136,15 @@ def update_meta(tickers, last_price, today):
             meta = json.load(open(META))
         except Exception:
             meta = {}
-    stale = [t for t in tickers
-             if t not in meta or (today - dt.date.fromisoformat(meta[t].get("checked", "2000-01-01"))).days > 30]
+    def needs(t):
+        m = meta.get(t)
+        if not m or (today - dt.date.fromisoformat(m.get("checked", "2000-01-01"))).days > 30:
+            return True
+        if target is not None and (
+                "shares0_date" not in m or abs((dt.date.fromisoformat(m["shares0_date"]) - target).days) > 30):
+            return True
+        return False
+    stale = [t for t in tickers if needs(t)]
     fetched = 0
     for t in stale[:350]:
         try:
@@ -136,6 +160,9 @@ def update_meta(tickers, last_price, today):
             entry["sector"] = info["sector"]
         if cap and price:
             entry["shares"] = cap / price  # in units of the shares students buy
+        if target is not None:
+            entry["shares0"] = shares_near(t, target)  # None if Yahoo has no history
+            entry["shares0_date"] = target.isoformat()
         if entry:
             entry["checked"] = today.isoformat()
             meta[t] = entry
@@ -198,7 +225,7 @@ def main():
             summaries[t] = s
         else:
             skipped.append(t)
-    meta = update_meta(list(summaries), {t: s["p1"] for t, s in summaries.items()}, today)
+    meta = update_meta(list(summaries), {t: s["p1"] for t, s in summaries.items()}, today, target)
 
     stocks = {}
     for c in COMPANIES:
@@ -212,7 +239,16 @@ def main():
         if m.get("shares"):
             # value of the whole company (billions of $): today, and about what it was on the start date
             entry["c1"] = round(m["shares"] * s["p1"] / 1e9, 2)
-            entry["c0"] = round(m["shares"] * s["p0"] / s["f"] / 1e9, 2)
+            estimate = m["shares"] * s["p0"] / s["f"]  # today's share count at the old price
+            c0 = estimate
+            if m.get("shares0"):
+                # Yahoo's share history may or may not be split-adjusted; use whichever reading
+                # is closer to the rough estimate. This fixes companies that issued or bought
+                # back lots of shares since then (e.g. AMC, GameStop).
+                a = m["shares0"] * s["p0"]          # unadjusted share count
+                b = m["shares0"] * s["p0"] / s["f"]  # split-adjusted share count
+                c0 = min((a, b), key=lambda v: abs(math.log(v / estimate)))
+            entry["c0"] = round(c0 / 1e9, 2)
         stocks[t] = entry
     spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
     if not spy or len(stocks) < 50:

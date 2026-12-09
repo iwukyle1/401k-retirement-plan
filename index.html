@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan · Transitional Math QLS</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="masthead">
@@ -95,6 +95,14 @@
       <div class="tile"><span class="label">Your 401k is worth</span><span id="rNow" class="amt"></span></div>
       <div class="tile"><span class="label">Gain / loss</span><span id="rGain" class="amt"></span></div>
     </div>
+    <div id="quizBox" class="quiz-box">
+      <h3>Your turn: calculate your gain or loss</h3>
+      <p>For each stock, fill in the last two columns, then click <strong>Check my answers</strong>.</p>
+      <ul>
+        <li><strong>Gain / loss</strong> = Value today − Cost. Round to the nearest cent. If you lost money, use a minus sign (like <code>-12.50</code>).</li>
+        <li><strong>% change</strong> = Gain / loss ÷ Cost × 100. Round to the nearest tenth of a percent (like <code>23.4</code> or <code>-8.1</code>).</li>
+      </ul>
+    </div>
     <div class="table-scroll">
       <table class="portfolio results-table">
         <thead><tr>
@@ -105,9 +113,22 @@
         <tfoot id="resultFoot"></tfoot>
       </table>
     </div>
-    <p id="splitNote" class="muted small" hidden>* <strong>Stock split:</strong> the company split its stock, so each share you bought turned into more shares. Your money didn't change on the day of the split — you just owned more shares that each cost less.</p>
-    <h3>Which stocks did best?</h3>
-    <div id="bars" class="bars"></div>
+    <div class="quiz-actions no-print">
+      <button id="checkBtn" class="btn primary">Check my answers</button>
+      <button id="showAnswersBtn" class="btn ghost" hidden>Show me the correct answers</button>
+      <p id="quizMsg" class="msg" hidden></p>
+    </div>
+    <div id="splitNote" class="split-box" hidden>
+      <h3>✂️ What is a stock split?</h3>
+      <p>Some of your companies <strong>split their stock</strong> after you bought it. In a split, the company gives every owner more shares, and the price of each share is divided by the same number. Think of cutting a pizza into more slices: you have more slices, but you still have the same amount of pizza.</p>
+      <p><strong>Example:</strong> in a <strong>2-for-1 split</strong>, 1 share worth $100 becomes 2 shares worth $50 each. You still have $100. Nothing is gained or lost on the day of the split.</p>
+      <p>Companies usually split when their share price gets very high. A lower price per share makes it easier for regular people to buy. After the split, the price goes up or down like normal, and now it moves for <em>every</em> share you own.</p>
+      <p class="muted small">A <strong>reverse split</strong> (like 1-for-10) is the opposite: shares are combined into fewer shares that each cost more. Companies usually do this when their price has fallen very low.</p>
+    </div>
+    <div id="barsWrap" hidden>
+      <h3>Which stocks did best?</h3>
+      <div id="bars" class="bars"></div>
+    </div>
     <h3>How does your plan compare?</h3>
     <div id="compare" class="compare"></div>
     <div class="actions no-print">
@@ -129,6 +150,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

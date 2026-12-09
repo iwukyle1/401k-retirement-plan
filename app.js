@@ -226,6 +226,62 @@
     }
   }
 
+  // ---------- stock splits ----------
+  function ratioWords(r) {
+    // 10 -> "10-for-1", 1.5 -> "3-for-2", 0.1 -> "1-for-10"
+    for (let d = 1; d <= 20; d++) {
+      const n = r * d;
+      if (Math.abs(n - Math.round(n)) < 1e-6) return `${Math.round(n)}-for-${d}`;
+    }
+    return `${r}-for-1`;
+  }
+  function splitStory(r) {
+    const s = D.stocks[r.p.t];
+    const events = (s && s.sp) || [];
+    const name = esc(r.p.n);
+    const bought = r.p.shares;
+    let shares = bought;
+    const parts = events.map(([date, ratio]) => {
+      const before = shares;
+      shares = shares * ratio;
+      const kind = ratio >= 1 ? "split" : "reverse split";
+      return `On ${fmtDate(date)}, ${name} did a <strong>${ratioWords(ratio)} ${kind}</strong>: your ${shareFmt(before)} share${before === 1 ? "" : "s"} became <strong>${shareFmt(shares)} share${shares === 1 ? "" : "s"}</strong>, and the price of each share was ${ratio >= 1 ? "divided" : "multiplied"} by ${ratio >= 1 ? shareFmt(ratio) : shareFmt(1 / ratio)}.`;
+    });
+    const priceThenAdj = r.p.p0 / r.f;
+    return parts.join(" ") +
+      ` The split itself didn't change what your investment was worth — it just ${r.f >= 1 ? "cut it into more, cheaper shares" : "combined it into fewer, more expensive shares"}.` +
+      ` Your ${money(r.c)} bought what is now ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"}, so you really paid ${money(priceThenAdj)} for each of today's shares.` +
+      ` <strong>Today: ${shareFmt(r.nowShares)} share${r.nowShares === 1 ? "" : "s"} × ${money(r.p1)} = ${money(r.v)}</strong>.`;
+  }
+
+  // ---------- gain / loss practice ----------
+  const round2 = (n) => Math.round(n * 100) / 100;
+  function parseNum(str) {
+    if (str == null) return NaN;
+    let s = String(str).trim().replace(/[−–—]/g, "-").replace(/[$,%\s]/g, "");
+    if (!s) return NaN;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    const v = parseFloat(s);
+    return neg ? -Math.abs(v) : v;
+  }
+  function correctAnswers(r) {
+    const g = round2(round2(r.v) - round2(r.c));
+    return { g, p: (g / round2(r.c)) * 100 };
+  }
+  function grade(r, kind) {
+    const ans = (S.ans && S.ans[r.p.t]) || {};
+    const v = parseNum(ans[kind]);
+    if (isNaN(v)) return { ok: false, blank: !String(ans[kind] || "").trim() };
+    const c = correctAnswers(r)[kind];
+    const tol = kind === "g" ? 0.011 : 0.06;
+    if (Math.abs(v - c) <= tol) return { ok: true };
+    if (Math.abs(-v - c) <= tol && c !== 0) return { ok: false, sign: true };
+    return { ok: false };
+  }
+  const quizDone = () => S.showAnswers || S.allRight;
+
   // ---------- results ----------
   function renderResults() {
     const rows = [];
@@ -254,14 +310,30 @@
     $("rGain").textContent = (gain >= 0 ? "+" : "−") + money(Math.abs(gain)) + ` (${gain >= 0 ? "+" : ""}${(gain / S.budget * 100).toFixed(1)}%)`;
     $("rGain").className = "amt " + (gain >= 0 ? "good" : "bad");
 
+    const quizCell = (r, kind) => {
+      const correct = correctAnswers(r);
+      if (S.showAnswers) {
+        const mine = grade(r, kind).ok;
+        const val = kind === "g" ? signed(correct.g) : pctCell(correct.p);
+        return `<td class="num">${val}${S.checked ? (mine ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}</td>`;
+      }
+      const ans = (S.ans && S.ans[r.p.t]) || {};
+      const res = S.checked ? grade(r, kind) : null;
+      const cls = res ? (res.ok ? "right" : "wrong") : "";
+      const hint = res && !res.ok
+        ? (res.blank ? "Fill this in" : res.sign ? "Right number, wrong sign" : kind === "g" ? "Value today − Cost" : "Gain/loss ÷ Cost × 100")
+        : "";
+      return `<td class="num quiz-cell"><span class="ans-wrap">${kind === "g" ? '<span class="unit">$</span>' : ""}<input class="ans ${cls}" inputmode="decimal" data-t="${esc(r.p.t)}" data-k="${kind}" value="${esc(ans[kind] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="${kind === "g" ? "Gain or loss in dollars" : "Percent change"} for ${esc(r.p.n)}">${kind === "p" ? '<span class="unit">%</span>' : ""}${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${hint}</span>` : ""}</td>`;
+    };
     const signed = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : "−"}${money(Math.abs(n))}</span>`;
     const pctCell = (n) => `<span class="${n >= 0 ? "good" : "bad"}">${n >= 0 ? "+" : ""}${n.toFixed(1)}%</span>`;
     $("resultRows").innerHTML = rows.map((r) => `<tr>
       <td>${esc(r.p.n)} <span class="muted">(${esc(r.p.t)})</span></td>
       <td class="num">${r.p.shares}</td><td class="num">${money(r.p.p0)}</td><td class="num">${money(r.c)}</td>
-      <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">*</span>' : ""}</td>
+      <td class="num">${shareFmt(r.nowShares)}${r.f !== 1 ? ' <span class="split" title="Stock split">✂️</span>' : ""}</td>
       <td class="num">${money(r.p1)}</td><td class="num"><b>${money(r.v)}</b></td>
-      <td class="num">${signed(r.v - r.c)}</td><td class="num">${pctCell(r.pct)}</td></tr>`).join("");
+      ${quizCell(r, "g")}${quizCell(r, "p")}</tr>` +
+      (r.f !== 1 ? `<tr class="split-row"><td colspan="9"><span class="split">✂️ Stock split</span> ${splitStory(r)}</td></tr>` : "")).join("");
 
     let foot = `<tr><td>Stocks total</td><td></td><td></td><td class="num">${money(cost)}</td><td></td><td></td><td class="num">${money(value)}</td><td class="num">${signed(value - cost)}</td><td class="num">${pctCell((value - cost) / cost * 100)}</td></tr>`;
     if (leftover > 0) {
@@ -272,6 +344,21 @@
     foot += `<tr><td>Total 401k</td><td></td><td></td><td class="num">${money(S.budget)}</td><td></td><td></td><td class="num">${money(total)}</td><td class="num">${signed(gain)}</td><td class="num">${pctCell(gain / S.budget * 100)}</td></tr>`;
     $("resultFoot").innerHTML = foot;
     $("splitNote").hidden = !anySplit;
+    $("barsWrap").hidden = !quizDone();
+    $("checkBtn").hidden = quizDone();
+    $("showAnswersBtn").hidden = quizDone() || (S.tries || 0) < 2;
+    $("quizBox").classList.toggle("done", quizDone());
+    if (S.checked) {
+      let right = 0;
+      rows.forEach((r) => { if (grade(r, "g").ok) right++; if (grade(r, "p").ok) right++; });
+      const total = rows.length * 2;
+      const m = $("quizMsg");
+      if (S.showAnswers) flash(m, `You got ${right} of ${total} correct. The correct answers are shown above.`);
+      else if (right === total) flash(m, `🎉 All ${total} answers are correct! Great work. Scroll down to see which stocks did best.`, "ok");
+      else flash(m, `You got ${right} of ${total} correct. Fix the boxes marked ✗ and check again.${(S.tries || 0) >= 2 ? " Stuck? You can show the correct answers." : ""}`, "error");
+    } else {
+      $("quizMsg").hidden = true;
+    }
 
     // bar chart of % change
     const sorted = [...rows].sort((a, b) => b.pct - a.pct);
@@ -388,6 +475,27 @@
     S.phase = "results"; save(); render();
     window.scrollTo({ top: $("results").offsetTop - 10, behavior: "smooth" });
   });
+  $("resultRows").addEventListener("input", (e) => {
+    const i = e.target.closest("input.ans");
+    if (!i) return;
+    S.ans = S.ans || {};
+    S.ans[i.dataset.t] = S.ans[i.dataset.t] || {};
+    S.ans[i.dataset.t][i.dataset.k] = i.value;
+    save();
+  });
+  $("resultRows").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.closest("input.ans")) $("checkBtn").click();
+  });
+  $("checkBtn").addEventListener("click", () => {
+    S.checked = true;
+    S.tries = (S.tries || 0) + 1;
+    save(); render();
+    // all right?
+    const allRight = [...document.querySelectorAll("#resultRows input.ans")].every((i) => i.classList.contains("right"));
+    if (allRight && !S.allRight) { S.allRight = true; save(); render(); }
+    $("quizMsg").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("showAnswersBtn").addEventListener("click", () => { S.showAnswers = true; S.checked = true; save(); render(); });
   $("printBtn").addEventListener("click", () => window.print());
   $("restart").addEventListener("click", () => { $("restartConfirm").hidden = false; $("restartConfirm").scrollIntoView({ block: "center" }); });
   $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
