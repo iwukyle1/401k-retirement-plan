@@ -184,3 +184,10 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .missed-sector h4 { margin: 0; color: var(--brand); }
 .missed-sector p { margin: 0 0 2px; }
 .review-question { margin: 16px 0 0; font-size: 1.05rem; }
+
+/* compare-your-plan practice */
+.cmp-quiz { margin-top: 14px; }
+.cmp-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid #d6e1f5; }
+.cmp-eq { font-weight: 600; padding-top: 6px; }
+.cmp-ans .ans { width: 120px; }
+.cmp-quiz .msg { margin: 10px 0 0; }

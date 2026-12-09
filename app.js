@@ -313,13 +313,14 @@
   }
   function grade(r, kind) {
     const ans = (S.ans && S.ans[r.p.t]) || {};
-    const v = parseNum(ans[kind]);
-    if (isNaN(v)) return { ok: false, blank: !String(ans[kind] || "").trim() };
-    const c = correctAnswers(r)[kind];
-    const tol = kind === "g" ? 0.004 : 0.006;
+    return gradeRaw(ans[kind], correctAnswers(r)[kind], kind === "g" ? 0.004 : 0.006);
+  }
+  function gradeRaw(raw, c, tol) {
+    const v = parseNum(raw);
+    if (isNaN(v)) return { ok: false, blank: !String(raw || "").trim() };
     if (Math.abs(v - c) <= tol) return { ok: true };
     // right answer, but rounded to the tenth or a whole number instead of the hundredth?
-    const typed = String(ans[kind]).replace(/[^0-9.]/g, "");
+    const typed = String(raw).replace(/[^0-9.]/g, "");
     const decimals = typed.includes(".") ? typed.split(".")[1].length : 0;
     if (decimals < 2) {
       const f = Math.pow(10, decimals);
@@ -430,6 +431,49 @@
     cmp.push([`Kept it as cash`, S.budget, "If you had not invested at all"]);
     $("compare").innerHTML = cmp.map(([t, v, d, mine]) =>
       `<div class="tile ${mine ? "mine" : ""}"><span class="label">${esc(t)}</span><span class="amt">${money(v)}</span><p>${esc(d)}</p></div>`).join("");
+    renderCmpQuiz(cmp);
+  }
+
+  // ---------- compare-your-plan practice ----------
+  function renderCmpQuiz(cmp) {
+    const plan = round2(cmp[0][1]);
+    const qs = cmp.slice(1).filter(([t]) => t !== "Kept it as cash").map(([t, v]) => ({
+      key: t.startsWith("S&P") ? "spy" : "mmf", label: t, other: round2(v), correct: round2(plan - round2(v)),
+    }));
+    const A = S.cmpAns || {};
+    const show = S.cmpShow;
+    const checked = S.cmpChecked;
+    let right = 0;
+    const rowsHtml = qs.map((q) => {
+      const res = checked ? gradeRaw(A[q.key], q.correct, 0.004) : null;
+      if (res && res.ok) right++;
+      let cell;
+      if (show) {
+        cell = `<b>${q.correct >= 0 ? "" : "−"}${money(Math.abs(q.correct))}</b>${checked ? (res.ok ? ' <span class="mark ok">✓</span>' : ' <span class="mark no">✗</span>') : ""}`;
+      } else {
+        const cls = res ? (res.ok ? "right" : "wrong") : "";
+        const hint = res && !res.ok ? (res.blank ? "Fill this in" : res.round ? "Round to the nearest cent (2 decimal places)" : res.sign ? "Right number, wrong sign" : "Your plan − " + q.label) : "";
+        cell = `<span class="ans-wrap"><span class="unit">$</span><input class="ans ${cls}" inputmode="decimal" data-c="${q.key}" value="${esc(A[q.key] || "")}" ${res && res.ok ? "readonly" : ""} aria-label="Your plan minus ${esc(q.label)}">${res ? (res.ok ? '<span class="mark ok">✓</span>' : '<span class="mark no">✗</span>') : ""}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}`;
+      }
+      return `<div class="cmp-row"><div class="cmp-eq">Your plan <span class="muted">(${money(plan)})</span> − ${esc(q.label)} <span class="muted">(${money(q.other)})</span> =</div><div class="cmp-ans">${cell}</div></div>`;
+    }).join("");
+    const allRight = checked && right === qs.length;
+    let msg = "";
+    if (checked) {
+      if (allRight || show) {
+        const words = qs.map((q) => `${money(Math.abs(q.correct))} ${q.correct >= 0 ? "more" : "less"} than ${q.key === "spy" ? "the S&P 500 index fund" : "the money market"}`);
+        msg = `<p class="msg ${allRight ? "ok" : ""}">${allRight ? "🎉 Correct! " : ""}Your plan is worth ${words.join(", and ")}.${qs[0] && qs[0].correct < 0 ? " Many professional investors don't beat the S&P 500 either — that's why lots of people invest in index funds." : ""}</p>`;
+      } else {
+        msg = `<p class="msg error">You got ${right} of ${qs.length} correct. Fix the boxes marked ✗ and check again.</p>`;
+      }
+    }
+    $("cmpQuiz").innerHTML = `<h3>Your turn: how did your plan compare?</h3>
+      <p>Subtract to find how much more your plan is worth than each choice. Round to the nearest cent. If your plan is worth <em>less</em>, your answer will be negative — use a minus sign (like <code>-125.40</code>).</p>
+      ${rowsHtml}
+      <div class="quiz-actions no-print">
+        ${allRight || show ? "" : '<button id="cmpCheck" class="btn primary" type="button">Check my comparisons</button>'}
+        ${!allRight && !show && (S.cmpTries || 0) >= 2 ? '<button id="cmpShow" class="btn ghost" type="button">Show me the correct answers</button>' : ""}
+      </div>${msg}`;
   }
 
   // ---------- master render ----------
@@ -562,6 +606,20 @@
     $("quizMsg").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   $("showAnswersBtn").addEventListener("click", () => { S.showAnswers = true; S.checked = true; save(); render(); });
+  $("cmpQuiz").addEventListener("input", (e) => {
+    const i = e.target.closest("input.ans");
+    if (!i) return;
+    S.cmpAns = S.cmpAns || {};
+    S.cmpAns[i.dataset.c] = i.value;
+    save();
+  });
+  $("cmpQuiz").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.closest("input.ans") && $("cmpCheck")) $("cmpCheck").click();
+  });
+  $("cmpQuiz").addEventListener("click", (e) => {
+    if (e.target.id === "cmpCheck") { S.cmpChecked = true; S.cmpTries = (S.cmpTries || 0) + 1; save(); render(); }
+    if (e.target.id === "cmpShow") { S.cmpShow = true; S.cmpChecked = true; save(); render(); }
+  });
   $("printBtn").addEventListener("click", () => window.print());
   $("restart").addEventListener("click", () => { $("restartConfirm").hidden = false; $("restartConfirm").scrollIntoView({ block: "center" }); });
   $("restartNo").addEventListener("click", () => ($("restartConfirm").hidden = true));
