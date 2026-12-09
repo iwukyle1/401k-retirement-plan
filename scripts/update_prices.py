@@ -1,0 +1,189 @@
+"""Builds data/prices.json for the 401k Retirement Plan site.
+
+Runs on GitHub Actions (see .github/workflows/update-prices.yml).
+
+For every company in data/companies.json it records:
+  p0  - the actual closing price on the start date (5 years before today)
+  f   - how many shares 1 share has become because of stock splits since then
+  p1  - the most recent closing price
+Companies with no price on the start date (not public yet) or no recent
+price (bought out / delisted) are left out automatically.
+
+It also works out how much $1 in a high-yield money market fund would have
+grown over the same period, using the 3-month Treasury bill rate from FRED
+(money market funds earn close to that rate) minus a small fund fee.
+"""
+import csv
+import datetime as dt
+import io
+import json
+import math
+import os
+import time
+import urllib.request
+from zoneinfo import ZoneInfo
+
+import yfinance as yf
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+CONFIG = json.load(open(os.path.join(DATA, "config.json")))
+COMPANIES = json.load(open(os.path.join(DATA, "companies.json")))
+OUT = os.path.join(DATA, "prices.json")
+MMF_FEE = 0.0025  # typical money market expense ratio (0.25%)
+
+
+def five_years_ago(d):
+    try:
+        return d.replace(year=d.year - CONFIG.get("years_back", 5))
+    except ValueError:  # Feb 29
+        return d.replace(year=d.year - CONFIG.get("years_back", 5), day=28)
+
+
+def num(x):
+    try:
+        x = float(x)
+        return None if math.isnan(x) else x
+    except (TypeError, ValueError):
+        return None
+
+
+def download(tickers, start, end):
+    frames = {}
+    for i in range(0, len(tickers), 40):
+        chunk = tickers[i:i + 40]
+        for attempt in range(3):
+            try:
+                df = yf.download(chunk, start=start, end=end, auto_adjust=False,
+                                 actions=True, group_by="ticker", threads=True,
+                                 progress=False)
+                break
+            except Exception as e:  # network hiccup -> retry
+                print("retry", chunk[0], e)
+                time.sleep(10)
+        else:
+            continue
+        for t in chunk:
+            try:
+                frames[t] = df[t] if len(chunk) > 1 else df
+            except KeyError:
+                pass
+        time.sleep(2)
+    return frames
+
+
+def summarize(sub, target, today):
+    close = sub["Close"].dropna()
+    if close.empty:
+        return None
+    dates = [ts.date() for ts in close.index]
+    before = [i for i, d in enumerate(dates) if d <= target]
+    if not before:
+        return None
+    i0 = before[-1]
+    d0 = dates[i0]
+    if (target - d0).days > 7:  # no trading near the start date
+        return None
+    d1 = dates[-1]
+    if (today - d1).days > 10:  # stopped trading (bought out / delisted)
+        return None
+    p0_adj = num(close.iloc[i0])
+    p1 = num(close.iloc[-1])
+    if not p0_adj or not p1:
+        return None
+    splits = []
+    factor = 1.0
+    if "Stock Splits" in sub:
+        for ts, r in sub["Stock Splits"].dropna().items():
+            r = num(r)
+            if r and r > 0 and r != 1 and ts.date() > d0:
+                factor *= r
+                splits.append([ts.date().isoformat(), round(r, 4)])
+    # Yahoo's Close is already split-adjusted; undo that to get the real price then.
+    return {
+        "d0": d0.isoformat(),
+        "d1": d1.isoformat(),
+        "p0": round(p0_adj * factor, 2),
+        "f": round(factor, 6),
+        "p1": round(p1, 2),
+        "sp": splits,
+    }
+
+
+def money_market_growth(start, end, previous):
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3&cosd=" + (start - dt.timedelta(days=20)).isoformat()
+    try:
+        raw = urllib.request.urlopen(url, timeout=60).read().decode()
+        rates = {}
+        for row in csv.DictReader(io.StringIO(raw)):
+            v = num(row.get("DTB3"))
+            day = row.get("observation_date") or row.get("DATE")
+            if v is not None and day:
+                rates[dt.date.fromisoformat(day)] = v / 100
+        growth, rate, d = 1.0, None, start - dt.timedelta(days=20)
+        while d < end:
+            if d in rates:
+                rate = rates[d]
+            if d >= start and rate is not None:
+                growth *= 1 + max(rate - MMF_FEE, 0) / 365
+            d += dt.timedelta(days=1)
+        latest = max(rates) if rates else None
+        return {"growth": round(growth, 6),
+                "current_rate": round(max(rates[latest] - MMF_FEE, 0) * 100, 2) if latest else None,
+                "source": "3-month U.S. Treasury bill rate (FRED series DTB3) minus a 0.25% fund fee, compounded daily"}
+    except Exception as e:
+        print("FRED download failed:", e)
+        return previous
+
+
+def main():
+    today = dt.datetime.now(ZoneInfo("America/Chicago")).date()
+    fixed = CONFIG.get("fixed_start_date")
+    target = dt.date.fromisoformat(fixed) if fixed else five_years_ago(today)
+
+    tickers = [c["ticker"] for c in COMPANIES] + ["SPY"]
+    frames = download(tickers, (target - dt.timedelta(days=14)).isoformat(),
+                      (today + dt.timedelta(days=1)).isoformat())
+
+    previous = {}
+    if os.path.exists(OUT):
+        try:
+            previous = json.load(open(OUT))
+        except Exception:
+            pass
+
+    stocks, skipped = {}, []
+    for c in COMPANIES:
+        t = c["ticker"]
+        s = summarize(frames[t], target, today) if t in frames else None
+        if s:
+            stocks[t] = {"n": c["name"], "a": c.get("aka", ""), "p0": s["p0"], "f": s["f"],
+                         "p1": s["p1"], "sp": s["sp"]}
+        else:
+            skipped.append(t)
+    spy = summarize(frames["SPY"], target, today) if "SPY" in frames else None
+    if not spy or len(stocks) < 50:
+        raise SystemExit(f"Too little data downloaded ({len(stocks)} stocks); keeping old prices.json")
+
+    result = {
+        "start_date": target.isoformat(),      # "5 years ago today"
+        "trade_date": spy["d0"],                # last market close on/before that date
+        "as_of": spy["d1"],                     # most recent market close
+        "generated": dt.datetime.now(ZoneInfo("America/Chicago")).isoformat(timespec="minutes"),
+        "budget": CONFIG.get("budget", 3000),
+        "min_stocks": CONFIG.get("min_stocks", 8),
+        "max_stocks": CONFIG.get("max_stocks", 15),
+        "spy": {"p0": spy["p0"], "f": spy["f"], "p1": spy["p1"]},
+        "money_market": money_market_growth(dt.date.fromisoformat(spy["d0"]),
+                                            dt.date.fromisoformat(spy["d1"]),
+                                            previous.get("money_market")),
+        "stocks": dict(sorted(stocks.items(), key=lambda kv: kv[1]["n"].lower())),
+        "skipped": skipped,
+    }
+    with open(OUT, "w") as fh:
+        json.dump(result, fh, separators=(",", ":"))
+    print(f"start {result['trade_date']}  as of {result['as_of']}  stocks {len(stocks)}  skipped {skipped}")
+
+
+if __name__ == "__main__":
+    main()
