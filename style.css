@@ -344,3 +344,12 @@ code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .grade-table td { padding: 3px 6px; border-top: 1px solid var(--line); }
 .grade-table .num { text-align: right; white-space: nowrap; }
 .grade-table tfoot td { border-top: 2px solid var(--ink); font-weight: 700; }
+
+/* clickable formula headings */
+.th-help { font: inherit; font-size: inherit; text-transform: inherit; letter-spacing: inherit; color: var(--brand); font-weight: 700; background: #eef3ff; border: 1px solid #c9d8f5; border-radius: 6px; padding: 2px 6px; cursor: pointer; }
+.th-help:hover, .th-help:focus { background: #dfe9ff; outline: none; }
+.th-help .i, .tip .i { font-weight: 700; color: var(--brand); }
+h3 .th-help { font-size: .8rem; vertical-align: middle; margin-left: 6px; text-transform: none; }
+.formula-line { font-weight: 700; color: var(--brand); background: #f3f6fb; padding: 6px 8px; border-radius: 6px; }
+.tip { font-size: .9rem; }
+@media print { .th-help { background: none; border: none; padding: 0; color: inherit; } .th-help .i, .tip { display: none; } }

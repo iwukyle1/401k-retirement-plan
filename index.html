@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>401k Retirement Plan</title>
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <header class="masthead">
@@ -142,6 +142,7 @@
     </div>
     <div id="quizBox" class="quiz-box">
       <h3>Your turn: calculate your gain or loss</h3>
+      <p class="tip">💡 Tap a column heading with <span class="i">ⓘ</span> (like <strong>Gain / loss</strong> or <strong>% change (ROI)</strong>) to see the formula.</p>
       <p>Fill in the last two columns for <strong>each stock</strong> and for the <strong>total rows</strong> at the bottom (Stocks total, money market if you used one, and Total 401k). Then click <strong>Check my answers</strong>.</p>
       <ul>
         <li><strong>Value today</strong> already includes shares bought with your reinvested dividends (💵).</li>
@@ -156,8 +157,8 @@
     <div class="table-scroll">
       <table class="portfolio results-table">
         <thead><tr>
-          <th>Company</th><th class="num">Shares bought</th><th class="num">Price then</th><th class="num">Cost</th>
-          <th class="num">Shares now</th><th class="num">Price today</th><th class="num">Value today</th><th class="num">Gain / loss</th><th class="num">% change (ROI)</th>
+          <th>Company</th><th class="num">Shares bought</th><th class="num">Price then</th><th class="num"><button type="button" class="th-help" data-formula="cost" aria-label="How to calculate Cost">Cost <span class="i">ⓘ</span></button></th>
+          <th class="num"><button type="button" class="th-help" data-formula="shares" aria-label="How to calculate Shares now">Shares now <span class="i">ⓘ</span></button></th><th class="num">Price today</th><th class="num"><button type="button" class="th-help" data-formula="value" aria-label="How to calculate Value today">Value today <span class="i">ⓘ</span></button></th><th class="num"><button type="button" class="th-help" data-formula="gl" aria-label="How to calculate Gain / loss">Gain / loss <span class="i">ⓘ</span></button></th><th class="num"><button type="button" class="th-help" data-formula="roi" aria-label="How to calculate % change (ROI)">% change (ROI) <span class="i">ⓘ</span></button></th>
         </tr></thead>
         <tbody id="resultRows"></tbody>
         <tfoot id="resultFoot"></tfoot>
@@ -228,6 +229,6 @@
     <p id="dataNote" class="small"></p>
   </div>
 </footer>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

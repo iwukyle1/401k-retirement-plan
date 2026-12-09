@@ -954,7 +954,7 @@
         msg = `<p class="msg error">Some answers need fixing. Look at the boxes marked ✗, then check again.</p>`;
       }
     }
-    $("cmpQuiz").innerHTML = `<h3>Your turn: how did your plan compare?</h3>
+    $("cmpQuiz").innerHTML = `<h3>Your turn: how did your plan compare? <button type="button" class="th-help" data-formula="cmp" aria-label="How to calculate the comparison"><span class="i">ⓘ</span> Formula</button></h3>
       <p>Subtract to find how much more your plan is worth than each choice. Round to the nearest cent. If your plan is worth <em>less</em>, your answer will be negative — use a minus sign (like <code>-125.40</code>).</p>
       ${rowsHtml}
       <div class="quiz-actions no-print">
@@ -1081,10 +1081,43 @@
     pop.style.top = r.bottom + window.scrollY + 6 + "px";
   }
   function hideTermPop() { $("termPop").hidden = true; }
+
+  // ---------- formula help on the results table ----------
+  const FORMULAS = {
+    cost: { title: "Cost", f: "Cost = Price then × Shares bought",
+      ex: "Example: 3 shares bought at $40.00 each → $40.00 × 3 = $120.00" },
+    shares: { title: "Shares now", f: "Shares now = Shares bought × stock split + shares from reinvested dividends",
+      ex: "Example: 1 share with a 2-for-1 split becomes 2 shares. If dividends bought 0.05 more, you have 2.05 shares. (This one is already filled in for you.)" },
+    value: { title: "Value today", f: "Value today = Shares now × Price today",
+      ex: "Example: 2.05 shares × $60.00 = $123.00 (This one is already filled in for you.)" },
+    gl: { title: "Gain / loss", f: "Gain / loss = Value today − Cost",
+      ex: "Example: Value today $150.00 − Cost $120.00 = $30.00 (a gain). If Value today is less than Cost, the answer is negative (a loss), like $90.00 − $120.00 = −$30.00.",
+      more: "Total rows: use the row's own Value today and Cost. For Total 401k, Cost is the full $3,000.00. Round to the nearest cent." },
+    roi: { title: "% change (ROI)", f: "ROI = (Value today − Cost) ÷ Cost × 100 = Gain / loss ÷ Cost × 100",
+      ex: "Example: $30.00 ÷ $120.00 × 100 = 25.00%. A loss gives a negative percent: −$30.00 ÷ $120.00 × 100 = −25.00%.",
+      more: "Always divide by Cost (what you paid), not Value today. Round to the nearest hundredth (2 decimal places)." },
+    cmp: { title: "Comparing your plan", f: "Difference = Your plan − the other choice",
+      ex: "Example: $4,000.00 − $4,500.00 = −$500.00, so your plan is worth $500.00 less. A positive answer means your plan is worth more.",
+      more: "Round to the nearest cent." },
+  };
+  function showFormulaPop(el) {
+    const F = FORMULAS[el.dataset.formula];
+    if (!F) return;
+    const pop = $("termPop");
+    pop.innerHTML = `<strong>${esc(F.title)}</strong><p class="formula-line">${esc(F.f)}</p><p>${esc(F.ex)}</p>${F.more ? `<p class="muted small">${esc(F.more)}</p>` : ""}`;
+    pop.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = Math.min(340, window.innerWidth - 20);
+    pop.style.width = w + "px";
+    pop.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, r.left + window.scrollX + r.width / 2 - w / 2)) + "px";
+    pop.style.top = r.bottom + window.scrollY + 6 + "px";
+  }
   window.addEventListener("scroll", () => { if (!$("termPop").hidden) hideTermPop(); }, { passive: true });
   document.addEventListener("click", (e) => {
     const t = e.target.closest(".term");
     if (t) { showTermPop(t); return; }
+    const fh = e.target.closest(".th-help");
+    if (fh) { showFormulaPop(fh); return; }
     const open = e.target.closest("[data-open]");
     if (open) { openVocab(open.dataset.open); return; }
     if (!e.target.closest("#termPop")) hideTermPop();
