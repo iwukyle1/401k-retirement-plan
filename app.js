@@ -76,7 +76,29 @@
   }
 
   function fresh() {
-    return { v: 1, name: "", startDate: D.start_date, tradeDate: D.trade_date, budget: D.budget, phase: "pick", picks: [], mmf: false };
+    return { v: 1, name: "", snap: snapId(D), startDate: D.start_date, tradeDate: D.trade_date, budget: D.budget, phase: "pick", picks: [], mmf: false };
+  }
+
+  // ---------- price snapshots ----------
+  // The site gets new prices every day. A student who has started keeps the prices from the day
+  // they began (saved in data/archive/), so their numbers never change in the middle of the assignment.
+  let LATEST = null;
+  const snapId = (d) => d.snap || `${d.trade_date}_${d.as_of}`;
+  const LEGACY_SNAP = "2021-12-09_2026-12-08"; // work started before snapshots were kept
+  function setData(d) {
+    D = d;
+    list = Object.entries(D.stocks).map(([t, s]) => ({ t, n: s.n, a: s.a, nl: s.n.toLowerCase(), al: (s.a || "").toLowerCase() }));
+    const mm = D.money_market;
+    $("dataNote").innerHTML = `Stock prices are closing prices from Yahoo Finance as of ${fmtDate(D.as_of)}. Share counts include stock splits and reinvested dividends (each dividend buys more shares at that day's closing price). ` +
+      (mm && mm.source ? `Money market growth is estimated from the ${esc(mm.source)}. ` : "") +
+      `For classroom learning only — not investment advice.`;
+  }
+  async function dataFor(state) {
+    const want = state.snap || (state.tradeDate === "2021-12-09" ? LEGACY_SNAP : null);
+    if (!want || want === snapId(LATEST)) return LATEST;
+    const r = await fetch(`data/archive/${want}.json`, { cache: "force-cache" });
+    if (!r.ok) throw new Error("snapshot missing");
+    return r.json();
   }
 
   const budgetC = () => cents(S.budget);
@@ -1370,6 +1392,7 @@
     const m = $("loadMsg");
     try {
       const obj = await readCode($("loadCode").value);
+      setData(await dataFor(obj)); // use the prices that work was started with
       S = applyKnownLock(obj); selected = null; save(); render();
       flash(m, `✓ Loaded! You have ${S.picks.length} stock${S.picks.length === 1 ? "" : "s"}. Your work is now saved in this browser too.`, "ok");
       setTimeout(() => { $("savePanel").hidden = true; window.scrollTo({ top: 0 }); }, 1200);
@@ -1380,6 +1403,7 @@
   $("restartConfirm").addEventListener("click", (e) => { if (e.target.id === "restartConfirm") $("restartConfirm").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("restartConfirm").hidden = true; });
   $("restartYes").addEventListener("click", () => {
+    if (LATEST) setData(LATEST); // starting over uses today's prices
     S = fresh(); selected = null; save();
     $("restartConfirm").hidden = true; $("search").value = "";
     $("ideas").hidden = true; $("quote").hidden = true; $("pickMsg").hidden = true;
@@ -1389,17 +1413,28 @@
   // ---------- start ----------
   fetch("data/prices.json", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((data) => {
-      D = data;
-      list = Object.entries(D.stocks).map(([t, s]) => ({ t, n: s.n, a: s.a, nl: s.n.toLowerCase(), al: (s.a || "").toLowerCase() }));
+    .then(async (data) => {
+      LATEST = data;
       const saved = load();
-      S = saved && saved.v === 1 && Array.isArray(saved.picks) ? saved : fresh();
+      const started = saved && saved.v === 1 && Array.isArray(saved.picks) && (saved.picks.length > 0 || saved.phase !== "pick");
+      let note = "";
+      if (started) {
+        try {
+          setData(await dataFor(saved));
+          if (!saved.snap) saved.snap = snapId(D);
+        } catch (e) {
+          setData(LATEST); // the old prices are no longer available
+          note = "The prices from when you started are no longer available, so this page is using today's prices. Click Start over for a fresh start.";
+        }
+        S = saved;
+      } else {
+        setData(LATEST);
+        S = fresh();
+      }
       $("loading").hidden = true;
-      const mm = D.money_market;
-      $("dataNote").innerHTML = `Stock prices are closing prices from Yahoo Finance, last updated ${fmtDate(D.as_of)}. Share counts include stock splits and reinvested dividends (each dividend buys more shares at that day's closing price). ` +
-        (mm && mm.source ? `Money market growth is estimated from the ${esc(mm.source)}. ` : "") +
-        `For classroom learning only — not investment advice.`;
+      save();
       render();
+      if (note) flash($("pickMsg"), note, "error");
     })
     .catch(() => {
       $("loading").innerHTML = "Stock prices haven't loaded yet. If this site was just set up, the price update may still be running — try again in a few minutes.";

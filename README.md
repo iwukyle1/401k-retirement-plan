@@ -16,10 +16,11 @@ You can also run it any time from the **Actions** tab → *Update stock prices* 
 - `budget` — starting money (3000)
 - `min_stocks` / `max_stocks` — 8 and 15
 - `years_back` — how far back the start date is (5)
-- `fixed_start_date` and `fixed_end_date` — **currently locked** to `"2021-12-09"` (buy day) and `"2026-12-08"`
-  (the "today" stocks are valued at), so every student gets the same numbers for the whole assignment.
-  To unlock, set both to `null`: the site goes back to "5 years ago today" and updates prices every day.
-  To start a new unit with new dates, change both dates (the end date must be a day the market was open).
+- `fixed_start_date` and `fixed_end_date` — `null` (the default) means the site **updates every day**: new students
+  start "5 years ago today" with the latest closing prices. Each day's prices are also saved in `data/archive/`,
+  and a student who has started keeps using the prices from the day they began (until they finish or click
+  Start over), so their answers never change. Snapshots older than 180 days are deleted.
+  To put everyone on the same prices instead, set both dates (the end date must be a day the market was open).
 
 ## Adding companies
 Add a line to `data/companies.json` with the stock symbol, company name and other names students might type.

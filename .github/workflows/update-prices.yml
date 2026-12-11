@@ -5,8 +5,7 @@ on:
     branches: [main]
     paths: ["data/companies.json", "data/config.json", "scripts/**", ".github/workflows/**"]
   schedule:
-    - cron: "7 11 * * *"     # ~5 AM Chicago: roll the "5 years ago today" date forward
-    - cron: "17 22 * * 1-5"  # ~4 PM Chicago: pick up today's closing prices
+    - cron: "7 11 * * *"     # ~5 AM Chicago: new "5 years ago today" and yesterday's closing prices
   workflow_dispatch:
 
 permissions:
@@ -30,6 +29,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/prices.json data/meta.json
+          git add -A data/prices.json data/meta.json data/archive
           git diff --cached --quiet || git commit -m "Update stock prices"
           git pull --rebase && git push

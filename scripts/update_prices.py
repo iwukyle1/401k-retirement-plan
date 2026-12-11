@@ -30,6 +30,8 @@ DATA = os.path.join(ROOT, "data")
 CONFIG = json.load(open(os.path.join(DATA, "config.json")))
 COMPANIES = json.load(open(os.path.join(DATA, "companies.json")))
 OUT = os.path.join(DATA, "prices.json")
+ARCHIVE = os.path.join(DATA, "archive")  # one file per day of prices; students keep the day they started
+KEEP_DAYS = 180
 META = os.path.join(DATA, "meta.json")  # sector + share count per company (refreshed monthly)
 MMF_FEE = 0.0025  # typical money market expense ratio (0.25%)
 
@@ -353,8 +355,28 @@ def main():
         "stocks": dict(sorted(stocks.items(), key=lambda kv: kv[1]["n"].lower())),
         "skipped": skipped,
     }
+    snap = f"{result['trade_date']}_{result['as_of']}"
+    result["snap"] = snap
+    os.makedirs(ARCHIVE, exist_ok=True)
+    arch = os.path.join(ARCHIVE, snap + ".json")
+    if os.path.exists(arch):
+        # Students may already be using this day's prices: never change them. Serve the same file.
+        result = json.load(open(arch))
+        print("snapshot", snap, "already exists; keeping it unchanged")
+    else:
+        with open(arch, "w") as fh:
+            json.dump(result, fh, separators=(",", ":"))
     with open(OUT, "w") as fh:
         json.dump(result, fh, separators=(",", ":"))
+    # remove snapshots older than KEEP_DAYS (by their "today" date)
+    for name in os.listdir(ARCHIVE):
+        try:
+            as_of = dt.date.fromisoformat(name.split("_")[1][:10])
+        except (IndexError, ValueError):
+            continue
+        if (today - as_of).days > KEEP_DAYS:
+            os.remove(os.path.join(ARCHIVE, name))
+            print("removed old snapshot", name)
     print(f"start {result['trade_date']}  as of {result['as_of']}  stocks {len(stocks)}  skipped {skipped}")
 
 

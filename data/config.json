@@ -3,11 +3,11 @@
   "min_stocks": 8,
   "max_stocks": 15,
   "years_back": 5,
-  "fixed_start_date": "2021-12-09",
-  "fixed_end_date": "2026-12-08",
+  "fixed_start_date": null,
+  "fixed_end_date": null,
   "start_cap_overrides_billions": {
     "AMC": 15.4
   },
   "_note": "start_cap_overrides_billions: company value (in $ billions) on the start date, for companies where Yahoo has no share-count history and today's share count would be misleading.",
-  "_note_dates": "fixed_start_date / fixed_end_date: the day students buy and the day stocks are valued. Set both to null to go back to '5 years ago today' and today's prices, updated daily."
+  "_note_dates": "fixed_start_date / fixed_end_date: leave both null so the site updates daily ('5 years ago today' and the latest closing prices). Students who have started keep the prices from the day they began (data/archive/). Set both dates to freeze everyone on the same prices."
 }
